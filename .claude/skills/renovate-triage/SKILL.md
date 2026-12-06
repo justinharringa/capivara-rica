@@ -136,17 +136,20 @@ Decide the bucket **before** reading the diff. The bucket sets what you may do.
 |---|---|---|
 | **Renovate auto-merges** | `npm dev dependencies` minor/patch; `GitHub Actions` minor/patch/digest | Normally merged already. If still open more than a day after `CI gate` went green, find out why (auto-merge not allowed on the repo? ruleset missing? a red job?) and report |
 | **Ask first** | any **major** (`major-update` label: Node.js, Svelte, Vite, vitest, svelte-check, any action); `Cloudflare Terraform provider` (applies on merge); `wrangler-action (deploy)`; anything that edits `wrangler.jsonc`, `deploy.yml` or `public/_headers`; `Lock file maintenance` (below) | Gather the evidence below, then notify. Do not merge |
-| **Candidate LOW RISK** | `idb-keyval` minor/patch; `security` PRs on a non-major; a `npm dev dependencies` pin or lock-file PR; an auto-merge PR whose only problem was the merge transport | Apply the rubric |
+| **Candidate LOW RISK** | `idb-keyval` minor/patch; `security` PRs on a non-major; a `npm dev dependencies` pin or lock-file PR (not Lock file maintenance, which is Ask first); an auto-merge PR whose only problem was the merge transport | Apply the rubric |
 
-**Lock file maintenance** (`renovate/lock-file-maintenance`, weekly on Mondays
-since 2026-12-06) changes only `package-lock.json` and moves indirect packages, with no
-release notes in the PR, so it is always Ask first. Gather, for every
-package whose version changes: old and new version, its npm publish date
+**Lock file maintenance** (`renovate/lock-file-maintenance`, all day Monday from
+2026-12-07, npm only) changes only `package-lock.json` and moves indirect packages,
+with no release notes in the PR, so it is always Ask first. If it touches any other
+file, it is not the refresh this skill describes: hold it and say what changed.
+Gather, for every package whose version changes: old and new version, its npm
+publish date
 (`curl -s https://registry.npmjs.org/<name> | python3 -Ic 'import json,sys;print(json.load(sys.stdin)["time"]["<version>"])'`),
 whether it gains `hasInstallScript`, and that its `resolved` URL is
 `https://registry.npmjs.org/`. Also note which open Dependabot alerts it clears.
-Notify it as `#<n> — lock file maintenance: <k> packages, <alerts cleared>, newest
-published <date>`.
+Renovate regenerates it only on Mondays (`updateNotScheduled: false`), so it is news
+at most once a week. Notify it as `capivara-rica#<n> — lock file maintenance: <k>
+packages, <alerts cleared>, newest published <date>`.
 
 A Node major deserves one extra line in the notification: `.nvmrc` is read by
 both `ci.yml` and `deploy.yml`, so a green `check` already proves the build on
