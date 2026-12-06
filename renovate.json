@@ -112,7 +112,7 @@
       "automerge": true
     },
     {
-      "description": "cloudflare/wrangler-action is the one action no PR check runs: it appears only in deploy.yml, holds the Cloudflare API token, and a broken bump would only show up in the approved deploy. Own PR, never automerged, whatever the update type. Must stay after the GitHub Actions rule (later rules win).",
+      "description": "cloudflare/wrangler-action is the one action no PR check runs: it appears only in deploy.yml, holds the Cloudflare API token, and a broken bump would only show up in the deploy that runs right after the merge. Own PR, never automerged, whatever the update type. Must stay after the GitHub Actions rule (later rules win).",
       "matchManagers": [
         "github-actions"
       ],
@@ -128,12 +128,15 @@
       ]
     },
     {
-      "description": "The Cloudflare Terraform provider APPLIES ON MERGE: deploy.yml runs `terraform apply` right after the owner approves the deploy, and a provider release can change how an existing resource is planned (provider v5 renamed most of them). ci.yml validates the schema on the PR, but the plan against live state only runs in the deploy. Own PR, manual, and read the plan in the deploy run's summary before approving it.",
+      "description": "The Cloudflare Terraform provider APPLIES ON MERGE: deploy.yml runs `terraform plan` and `apply` within about a minute of the merge, with no approval step, and a provider release can change how an existing resource is planned (provider v5 renamed most of them). ci.yml validates the schema on the PR, but the plan against live state only runs in the deploy. Own PR, manual: read the provider's notes before merging and the plan in the deploy run's summary right after. Matched by depName `cloudflare`, the name Renovate gives the provider in versions.tf (Dependency Dashboard #4: `cloudflare ~> 5.28`). Until 2026-12-06 this rule matched `cloudflare/cloudflare`, which never fired, so #27 (5.28 to 5.30.0) opened ungrouped and without the `applies-on-merge` label.",
       "matchManagers": [
         "terraform"
       ],
+      "matchDatasources": [
+        "terraform-provider"
+      ],
       "matchDepNames": [
-        "cloudflare/cloudflare"
+        "cloudflare"
       ],
       "groupName": "Cloudflare Terraform provider",
       "commitMessageTopic": "Cloudflare Terraform provider",
@@ -142,7 +145,7 @@
         "applies-on-merge"
       ],
       "prBodyNotes": [
-        "**Applies on merge.** After the deploy is approved, `deploy.yml` runs `terraform plan` and `apply` with this provider against the live zone. Read the plan in the run summary before approving; anything other than `No changes` on a provider-only bump needs a look."
+        "**Applies on merge.** Within about a minute of the merge, with no approval step, `deploy.yml` runs `terraform plan` and `apply` with this provider against the live zone. Read the provider's notes before merging, and the plan in the run summary right after: anything other than `No changes` on a provider-only bump needs a look."
       ]
     },
     {
