@@ -147,8 +147,10 @@ publish date
 (`curl -s https://registry.npmjs.org/<name> | python3 -Ic 'import json,sys;print(json.load(sys.stdin)["time"]["<version>"])'`),
 whether it gains `hasInstallScript`, and that its `resolved` URL is
 `https://registry.npmjs.org/`. Also note which open Dependabot alerts it clears.
-Renovate regenerates it only on Mondays (`updateNotScheduled: false`), so it is news
-at most once a week. Notify it as `capivara-rica#<n> — lock file maintenance: <k>
+Renovate updates it only on Mondays (`updateNotScheduled: false`) or when its
+rebase box is ticked, so it is usually news once a week. Merge it only when its base
+is `main`'s current tip: if `main` has moved (an auto-merged npm PR touched the lockfile), tick its rebase
+box and gather the evidence again for the regenerated diff. Notify it as `capivara-rica#<n> — lock file maintenance: <k>
 packages, <alerts cleared>, newest published <date>`.
 
 A Node major deserves one extra line in the notification: `.nvmrc` is read by
