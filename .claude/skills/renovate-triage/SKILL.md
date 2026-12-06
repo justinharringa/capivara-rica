@@ -149,11 +149,11 @@ whether it gains `hasInstallScript`, and that its `resolved` URL is
 `https://registry.npmjs.org/`. Also note which open Dependabot alerts it clears.
 Renovate updates it only on Mondays (`updateNotScheduled: false`) or when its rebase
 box is ticked, so it is usually news once a week. Triage never ticks that box (it
-edits the PR). If the PR's base is behind `main`'s tip (an auto-merged npm PR
-touched the lockfile), add `base behind main: tick rebase before merging` to its
-notification line: the owner ticks it, and the next run gathers the evidence for the
-regenerated diff. Notify it as `capivara-rica#<n> — lock file maintenance: <k>
-packages, <alerts cleared>, newest published <date>`.
+edits the PR), and `main` often moves after the notification (an auto-merged npm PR
+touches the lockfile), so every notification line carries the merge rule:
+`capivara-rica#<n> — lock file maintenance: <k> packages, <alerts cleared>, newest
+published <date>; merge only at main's tip, tick rebase first if main has moved`.
+The owner ticks it; the next run gathers the evidence for the regenerated diff.
 
 A Node major deserves one extra line in the notification: `.nvmrc` is read by
 both `ci.yml` and `deploy.yml`, so a green `check` already proves the build on
