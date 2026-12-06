@@ -3,7 +3,8 @@
   "description": [
     "PRINCIPLE (copied from justinharringa/knuckles, 2026-11-08): no setting in this file may turn 'update available' into 'no PR'. Every knob here must delay or annotate an update, never suppress it. Renovate reports a suppressed update exactly like a non-existent one (the Dependency Dashboard parks it under 'Pending Status Checks' or 'Rate-Limited' and no PR is ever opened), so a suppressing setting does not degrade the automation, it silently switches it off. Hence no `schedule` windows, no `prConcurrentLimit`, no `minimumReleaseAge` against datasources that cannot report a release date. To batch, use `groupName`, never `schedule`.",
     "AUTOMERGE: `automerge: false` globally, switched on per rule only where a PR check exercises the update before merge. `platformAutomerge: true` hands the merge to GitHub native auto-merge the moment the required `CI gate` check passes (needs the repo setting Allow auto-merge and the `main` ruleset in docs/rulesets/). A merge to main IS a deploy here: deploy.yml runs in the `production` GitHub Environment with no required reviewer (the owner's choice; observed 2026-11-14, run 43601627219), so an auto-merged PR reaches Cloudflare within about a minute with no human in between. What stands in front of it is `CI gate` on the PR and the deploy's own repeat of the build checks, so a rule may auto-merge only an update a PR check really exercises.",
-    "REBASE POLICY: `rebaseWhen: auto` (behind-base-branch for automerge PRs so they are tested against current main, conflicted for everything else). Never `behind-base-branch` globally and never a ruleset with 'require branches to be up to date': both rebase every open PR on every push to main, and every rebase re-runs CI. To keep one PR current while reviewing it, add the `keep-updated` label."
+    "REBASE POLICY: `rebaseWhen: auto` (behind-base-branch for automerge PRs so they are tested against current main, conflicted for everything else). Never `behind-base-branch` globally and never a ruleset with 'require branches to be up to date': both rebase every open PR on every push to main, and every rebase re-runs CI. To keep one PR current while reviewing it, add the `keep-updated` label.",
+    "LOCK FILE MAINTENANCE (2026-12-06): `lockFileMaintenance` refreshes indirect dependencies, which nothing else here does. `vulnerabilityAlerts` opens PRs only for dependencies this repo declares, so an advisory in an indirect one sat as an open alert with no PR (five alerts open 2026-11-13 to 2026-12-01, cleared by hand in #48). Weekly, all day Monday (`* * * * 1`): the one `schedule` in this file, and not a suppression under PRINCIPLE, because no update disappears. A week Renovate misses only delays the refresh to the next Monday. All day rather than Renovate's default `before 4am on monday`, so one missed early run cannot skip a week. Never automerged: one PR moves many packages with no release notes, and a merge deploys. The triage skill treats it as Ask first."
   ],
   "extends": [
     "config:recommended",
@@ -40,6 +41,13 @@
       "security"
     ],
     "dependencyDashboardApproval": false
+  },
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": [
+      "* * * * 1"
+    ],
+    "automerge": false
   },
   "packageRules": [
     {
