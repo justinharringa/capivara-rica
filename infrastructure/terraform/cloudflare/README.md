@@ -55,7 +55,8 @@ job summary.
    the three secrets is absent.
 
 6. Before setting the secrets in step 5 (the first deploy that has them enables Email
-   Routing), delete two records registro.br shipped on `capivararica.com.br` in the DNS tab: the null MX (`MX 0 .`) and the `TXT "v=spf1 -all"`.
+   Routing), delete two records registro.br shipped on `capivararica.com.br` in the DNS tab:
+   the null MX (`MX 0 .`) and the `TXT "v=spf1 -all"`.
    Cloudflare adds its own MX and SPF when routing is enabled, and a null MX with priority 0
    outranks them, so with both present every message bounces. Keep `_dmarc` (`p=reject`).
    The `email_routing_status` output should then read `ready`.
