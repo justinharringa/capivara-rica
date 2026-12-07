@@ -30,13 +30,15 @@ job summary.
    `/rulesets`, found on the first deploy), Zone · Email Routing Rules · Edit; and Account ·
    Email Routing Addresses · Edit (the forwarding inbox is an account-level object). A token
    made before the contact address existed lacks the last two: edit it in the dashboard before
-   approving the deploy that adds `email.tf`, or the apply fails with a 403 on
-   `/email/routing`.
+   merging the change that adds `email.tf` (the merge deploys it), or the apply fails with a
+   403 on `/email/routing`.
 5. In GitHub → Settings → Environments create **`production`** with Deployment branches set
-   to *Selected branches* → `main`, and add yourself under *Required reviewers*: every push to
-   `main` then waits for one approval before anything touches Cloudflare (the workflow is a
-   single job, so it is exactly one click per push). Put the three secrets into that environment and the account id in a repository
-   variable:
+   to *Selected branches* → `main`, and **no Required reviewers**: every push to `main` deploys
+   within about a minute, with no approval step. That is deliberate (the owner's decision,
+   2026-11-14; see `docs/rulesets/README.md`): `CI gate` on the PR is the only gate, and the
+   triage skill and `renovate.json` assume it. Adding a reviewer would hold every deploy,
+   including Renovate's auto-merged ones, until someone approves it. Put the three secrets
+   into that environment and the account id in a repository variable:
 
    ```
    gh variable set CLOUDFLARE_ACCOUNT_ID --repo justinharringa/capivara-rica --body <ACCOUNT_ID>
