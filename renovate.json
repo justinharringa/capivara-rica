@@ -54,6 +54,16 @@
   },
   "packageRules": [
     {
+      "description": "npm `overrides` (glob, minimatch: security pins for build tooling, added 2026-11-08 in 922305c because rimraf, workbox-build and filelist still ask for vulnerable majors). Renovate keeps an in-range override current by a lockfile-only update, which runs `npm install --package-lock-only glob@<version>`, and npm refuses that with EOVERRIDE (an overridden package installed directly must match the override's spec). Every such update failed with `Branch not created because artifact update failed` from 2026-12-01 (Dependency Dashboard #4, `renovate/glob-14.x-lockfile`). `rangeStrategy: bump` makes it a normal update instead: the override range moves (`^14.0.4` to `^14.0.8`) and npm reinstalls with no package named, which works. Not grouped and not automerged: the triage skill reviews it (Candidate LOW RISK within a major).",
+      "matchManagers": [
+        "npm"
+      ],
+      "matchDepTypes": [
+        "overrides"
+      ],
+      "rangeStrategy": "bump"
+    },
+    {
       "description": "Group every npm devDependency update into one PR (the toolchain: Svelte, Vite, vitest, svelte-check, TypeScript, vite-plugin-pwa). Majors separate out into their own '(major)' group by separateMajorMinor and stay manual.",
       "matchManagers": [
         "npm"
