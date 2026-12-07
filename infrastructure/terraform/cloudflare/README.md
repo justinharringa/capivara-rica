@@ -30,13 +30,17 @@ job summary.
    `/rulesets`, found on the first deploy), Zone · Email Routing Rules · Edit; and Account ·
    Email Routing Addresses · Edit (the forwarding inbox is an account-level object). A token
    made before the contact address existed lacks the last two: edit it in the dashboard before
-   approving the deploy that adds `email.tf`, or the apply fails with a 403 on
-   `/email/routing`.
+   setting the secrets in step 5 (`email.tf` is already on `main`, so the first deploy that has
+   credentials applies it), or the apply fails with a 403 on `/email/routing`.
 5. In GitHub → Settings → Environments create **`production`** with Deployment branches set
-   to *Selected branches* → `main`, and add yourself under *Required reviewers*: every push to
-   `main` then waits for one approval before anything touches Cloudflare (the workflow is a
-   single job, so it is exactly one click per push). Put the three secrets into that environment and the account id in a repository
-   variable:
+   to *Selected branches* → `main`, and **no Required reviewers**: every push to `main` deploys
+   within about a minute, with no approval step. That is deliberate (the owner's decision,
+   confirmed 2026-11-14; see `docs/rulesets/README.md`): `CI gate` on the PR is the only
+   gate, and the triage skill and `renovate.json` assume it. Adding a reviewer would hold
+   every deploy, including Renovate's auto-merged ones, until someone approves it.
+   **Do step 6 before setting the secrets below:** once they exist, the next push to `main`
+   (a Renovate auto-merge included) deploys everything, Email Routing too. Then put the three
+   secrets into that environment and the account id in a repository variable:
 
    ```
    gh variable set CLOUDFLARE_ACCOUNT_ID --repo justinharringa/capivara-rica --body <ACCOUNT_ID>
@@ -50,8 +54,9 @@ job summary.
    first step stops with the missing items named in its summary if the variable or any of
    the three secrets is absent.
 
-6. Before the deploy that enables Email Routing, delete two records registro.br shipped on
-   `capivararica.com.br` in the DNS tab: the null MX (`MX 0 .`) and the `TXT "v=spf1 -all"`.
+6. Before setting the secrets in step 5 (the first deploy that has them enables Email
+   Routing), delete two records registro.br shipped on `capivararica.com.br` in the DNS tab:
+   the null MX (`MX 0 .`) and the `TXT "v=spf1 -all"`.
    Cloudflare adds its own MX and SPF when routing is enabled, and a null MX with priority 0
    outranks them, so with both present every message bounces. Keep `_dmarc` (`p=reject`).
    The `email_routing_status` output should then read `ready`.

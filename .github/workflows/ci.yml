@@ -10,7 +10,8 @@
 # every PR. It `needs:` every job and runs `if: always()`, so a cancelled run fails
 # the gate instead of skipping it (GitHub counts a skipped required check as passing).
 # No other workflow may trigger on `pull_request` or `push`: deploy.yml runs on
-# pushes to main only, behind the `production` environment's approval.
+# pushes to main (and by manual dispatch), in the `production` environment with no
+# required reviewer (confirmed 2026-11-14), so a merge deploys within about a minute.
 #
 # Pull requests never receive Cloudflare credentials. Terraform is validated here
 # with the backend disabled; the plan against the live zone only runs in deploy.yml.
@@ -135,7 +136,7 @@ jobs:
   terraform-validate:
     # fmt + validate with the backend disabled, so it needs no credentials and no
     # R2 state. Until 2026-11-08 Terraform was only validated inside deploy.yml,
-    # i.e. after merge and after approval.
+    # i.e. only after merge.
     name: Terraform fmt + validate (cloudflare)
     runs-on: ubuntu-latest
     timeout-minutes: 10
