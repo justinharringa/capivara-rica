@@ -1,4 +1,5 @@
-# Cloudflare: Terraform apply, then a Workers static-assets deploy, on pushes to main only.
+# Cloudflare: Terraform apply, then a Workers static-assets deploy, on pushes to main (and by
+# manual dispatch, e.g. the first deploy in infrastructure/terraform/cloudflare/README.md).
 # One job, in the `production` GitHub Environment (Settings → Environments → production:
 # deployment branches = main, no required reviewer, so a push deploys without an approval). Pull requests never receive Cloudflare credentials: ci.yml checks
 # them and uploads the built site as an artifact. The job stops with a clear message if the

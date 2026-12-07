@@ -2,7 +2,8 @@
 
 The game is served by **Cloudflare Workers static assets**: `wrangler.jsonc` at the repo root
 names the Worker, the asset directory and the custom domains `capivararica.com.br` and `www`,
-and `.github/workflows/deploy.yml` runs `wrangler deploy` on pushes to `main` only. wrangler
+and `.github/workflows/deploy.yml` runs `wrangler deploy` on pushes to `main` (and when
+dispatched by hand). wrangler
 creates the custom-domain DNS records and certificates in the zone itself.
 
 This Terraform stack manages what wrangler does not: the HTTPS zone settings on both zones,
@@ -19,7 +20,12 @@ job summary.
 
 1. Add both domains to the Cloudflare account (Free plan) and set registro.br's nameservers
    to the pair Cloudflare shows. Disable DNSSEC at registro.br first if it is on. Keep the
-   three mail-lockdown records registro.br ships (null MX, `v=spf1 -all`, DMARC reject).
+   three mail-lockdown records registro.br ships (null MX, `v=spf1 -all`, DMARC reject) for
+   now: step 6 deletes the first two just before the first deploy and keeps DMARC, so the
+   domain has no MX and no SPF only until that deploy runs. Wait until Cloudflare shows
+   **both zones as Active** before setting the secrets in step 5: the first deploy writes to
+   both (zone settings, the typo-domain redirect, the custom domains), and a zone that is still
+   *Pending* can fail it.
 2. Create the R2 bucket `capivara-rica-tfstate` (private).
 3. Create an R2 S3 API token (Object Read & Write, that bucket only) → it gives an
    Access Key ID and Secret Access Key.
@@ -50,9 +56,20 @@ job summary.
    ```
 
    Pull requests never receive Cloudflare credentials: `ci.yml` checks them and uploads the
-   built site as an artifact; only a push to `main` applies Terraform and deploys. The job's
-   first step stops with the missing items named in its summary if the variable or any of
-   the three secrets is absent.
+   built site as an artifact; only a push to `main` (or a manual dispatch) applies Terraform
+   and deploys. The job's first step stops with the missing items named in its summary if the
+   variable or any of the three secrets is absent.
+
+   Then start the first deploy yourself, so it runs now and not with whatever merges next:
+
+   ```
+   gh workflow run deploy.yml --repo justinharringa/capivara-rica --ref main
+   gh run list --repo justinharringa/capivara-rica --workflow deploy.yml --event workflow_dispatch --limit 1
+   gh run watch --repo justinharringa/capivara-rica <the run id the line above prints>
+   ```
+
+   Give the run a few seconds to appear before listing it, or `gh run list` shows the previous
+   one. Its job summary shows the Terraform plan and apply.
 
 6. Before setting the secrets in step 5 (the first deploy that has them enables Email
    Routing), delete two records registro.br shipped on `capivararica.com.br` in the DNS tab:
@@ -60,7 +77,7 @@ job summary.
    Cloudflare adds its own MX and SPF when routing is enabled, and a null MX with priority 0
    outranks them, so with both present every message bounces. Keep `_dmarc` (`p=reject`).
    The `email_routing_status` output should then read `ready`.
-7. After that apply, open the verification e-mail Cloudflare sends to the forwarding inbox and
+7. After that first deploy, open the verification e-mail Cloudflare sends to the forwarding inbox and
    click the link; `destination_verified` turns from `null` into a timestamp and `contato@`
    starts delivering. Test with a message from another account.
 
