@@ -42,7 +42,7 @@ The site is Cloudflare Workers static assets: `wrangler.jsonc` owns the Worker, 
 directory and the custom domains (wrangler creates their DNS records). Zone settings and the
 typo-domain redirect are Terraform in `infrastructure/terraform/cloudflare/` (provider v5
 schema; validate with `terraform validate` before pushing). `.github/workflows/deploy.yml`
-runs on pushes to main only, as one job inside the `production` GitHub Environment (restricted
+runs on pushes to main (and by manual dispatch), as one job inside the `production` GitHub Environment (restricted
 to main, **no required reviewer**: a merge to main deploys within about a minute, with no approval
 step; observed 2026-11-14, run 43601627219): Terraform apply, then `wrangler deploy`. Pull requests never get Cloudflare credentials; the job stops early with a
 clear message if any secret is missing. Third-party actions are pinned to commit
