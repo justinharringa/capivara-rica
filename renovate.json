@@ -37,6 +37,7 @@
   "keepUpdatedLabel": "keep-updated",
   "vulnerabilityAlerts": {
     "enabled": true,
+    "rangeStrategy": "bump",
     "labels": [
       "security"
     ],
@@ -53,6 +54,16 @@
     }
   },
   "packageRules": [
+    {
+      "description": "npm `overrides` (glob, minimatch): security pins for build tooling, added 2026-11-08 in 922305c because transitive tools (workbox-build then; rimraf through @lhci/cli since 84fb082; filelist) ask for vulnerable majors. Renovate keeps an in-range override current with a lockfile-only update, which runs `npm install --package-lock-only glob@<version>`, and npm refuses that with EOVERRIDE (an overridden package installed directly must match the override's spec): the security branches for Dependabot alerts #7-#10, opened 2026-12-01, and the routine `renovate/glob-14.x-lockfile` (glob 14.0.8, 2026-12-06) all ended in `Branch not created because artifact update failed` (Dependency Dashboard #4). `rangeStrategy: bump` makes it a normal update instead: the override range moves (`^14.0.4` to `^14.0.8`) and npm reinstalls with no package named, which works. Security updates take their range strategy from `vulnerabilityAlerts`, which Renovate forces over packageRules, so `vulnerabilityAlerts.rangeStrategy` is `bump` too (2026-12-07); for this repo's pinned devDependencies that just moves the pin, and a security fix for `idb-keyval` raises its `^` floor in package.json instead of a lockfile-only update. A bump whose version is already locked (minimatch 11.0.10) changes `package.json` only, which still raises the security floor. Not grouped and not automerged: the triage skill reviews it.",
+      "matchManagers": [
+        "npm"
+      ],
+      "matchDepTypes": [
+        "overrides"
+      ],
+      "rangeStrategy": "bump"
+    },
     {
       "description": "Group every npm devDependency update into one PR (the toolchain: Svelte, Vite, vitest, svelte-check, TypeScript, vite-plugin-pwa). Majors separate out into their own '(major)' group by separateMajorMinor and stay manual.",
       "matchManagers": [

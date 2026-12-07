@@ -68,6 +68,7 @@ answers. A URL that does not is an **environment gap**, not a property of any PR
 bad=0
 for u in https://capivararica.com.br/ \
          https://raw.githubusercontent.com/ \
+         https://registry.npmjs.org/ \
          https://api.github.com/; do
   c=$(curl -sS -m 12 -o /dev/null -w '%{http_code}' "$u" 2>/dev/null) || true
   case "$c" in 2??|3??|4??) ;; *) echo "UNREACHABLE ($c) $u"; bad=1 ;; esac
@@ -136,7 +137,7 @@ Decide the bucket **before** reading the diff. The bucket sets what you may do.
 |---|---|---|
 | **Renovate auto-merges** | `npm dev dependencies` minor/patch; `GitHub Actions` minor/patch/digest | Normally merged already. If still open more than a day after `CI gate` went green, find out why (auto-merge not allowed on the repo? ruleset missing? a red job?) and report |
 | **Ask first** | any **major** (`major-update` label: Node.js, Svelte, Vite, vitest, svelte-check, any action); `Cloudflare Terraform provider` (applies on merge); `wrangler-action (deploy)`; anything that edits `wrangler.jsonc`, `deploy.yml` or `public/_headers`; `Lock file maintenance` (below) | Gather the evidence below, then notify. Do not merge |
-| **Candidate LOW RISK** | `idb-keyval` minor/patch; `security` PRs on a non-major; a `npm dev dependencies` pin or lock-file PR (not Lock file maintenance, which is Ask first); an auto-merge PR whose only problem was the merge transport | Apply the rubric |
+| **Candidate LOW RISK** | `idb-keyval` minor/patch; `security` PRs on a non-major; a `npm dev dependencies` pin or lock-file PR (not Lock file maintenance, which is Ask first); an `overrides` range bump within its major (`glob`, `minimatch`: security pins for build tooling; `package.json` `overrides`, plus the lockfile unless the version is already locked; notes: `https://raw.githubusercontent.com/isaacs/node-glob/main/changelog.md` or `.../isaacs/minimatch/main/changelog.md`, which list only majors and minors, so for a patch list what changed with `npm diff --diff=<pkg>@<old> --diff=<pkg>@<new> --diff-name-only` and read `npm diff --diff=<pkg>@<old> --diff=<pkg>@<new> package.json` (under 2 KB; the whole diff is megabytes of minified bundles and source maps, so never print it whole); the `check` build runs glob through workbox-build's precache); an auto-merge PR whose only problem was the merge transport | Apply the rubric |
 
 **Lock file maintenance** (`renovate/lock-file-maintenance`, all day Monday from
 2026-12-07, npm only) changes only `package-lock.json` and moves indirect packages,
