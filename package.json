@@ -43,7 +43,7 @@
     "idb-keyval": "^6.3.0"
   },
   "overrides": {
-    "glob": "^15.0.12",
+    "glob": "^15.0.15",
     "minimatch": "^11.0.23"
   }
 }
