@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { brParams } from './testParams';
-import { newGame, monthlyIncome, stepMonth, choose, runWithPolicy, score, setStanding } from './sim';
+import { canCommit, newGame, monthlyFixedCosts, monthlyIncome, stepMonth, choose, runWithPolicy, score, setStanding } from './sim';
 import { capivaraPolicy, chooseByTags } from './policies';
 import { netPay } from './career';
 import { EVENTS } from './events';
@@ -83,6 +83,7 @@ describe('wellbeing follows how the player lives', () => {
     const cases: Array<[string, number, (s: GameState) => void]> = [
       ['turma', 8, (s) => (s.flags.habito = HABIT.turma)],
       ['bico', -6, (s) => (s.flags.bicoMeses = 3)],
+      ['coxinha', 3, (s) => setStanding(s, { lanche: 'sexta' })],
       ['apoio', 6, (s) => (s.flags.apoioAte = s.month + 1)],
       ['companhia', 4, (s) => (s.flags.juntos = 1)],
       ['estilo', 5, (s) => setStanding(s, { lifestyle: 'folgado' })],
@@ -132,6 +133,47 @@ describe('wellbeing follows how the player lives', () => {
     expect(ids(s)).toContain('turma');
     pick(t, 'esgotamento', 'ajuda');
     expect(monthlyIncome(t, p)).toBe(before);
+  });
+
+  it('gig pay does not back a loan', () => {
+    const s = adult();
+    s.career.job = 'atendente';
+    s.career.salary = 200000;
+    const offers = Array.from({ length: 200 }, (_, i) => i * 1000);
+    const before = offers.map((x) => canCommit(s, p, x));
+    expect(new Set(before).size).toBe(2); // the range covers both a yes and a no
+    pick(s, 'tempo_livre', 'bico');
+    expect(monthlyIncome(s, p)).toBeGreaterThan(netPay(s, p));
+    expect(offers.map((x) => canCommit(s, p, x))).toEqual(before);
+  });
+
+  it('a Friday coxinha costs a fifth of the daily cantina, as a child and as an adult', () => {
+    for (const startAge of [10, 14, 18] as const) {
+      const s = newGame({ seed: 1, startAge }, p);
+      setStanding(s, { lanche: 'casa' });
+      const without = monthlyFixedCosts(s, p);
+      setStanding(s, { lanche: 'sexta' });
+      expect(monthlyFixedCosts(s, p) - without, `start ${startAge}`).toBe((p.lanchePrice * p.schoolDaysPerMonth) / 5);
+    }
+  });
+
+  it('in the red the coxinha waits: no cost, no lift, and it comes back on its own', () => {
+    const s = adult();
+    const without = monthlyFixedCosts(s, p);
+    setStanding(s, { lanche: 'sexta' });
+    s.cash = -1;
+    expect(monthlyFixedCosts(s, p)).toBe(without);
+    expect(ids(s)).not.toContain('coxinha');
+    s.cash = 0;
+    expect(ids(s)).toContain('coxinha');
+  });
+
+  it('the Capivara eats her Friday coxinha all her life, and is asked about it exactly once', () => {
+    for (const startAge of START_AGES) {
+      const s = runWithPolicy({ seed: 2, startAge }, p, capivaraPolicy);
+      expect(s.standing.lanche, `start ${startAge}`).toBe('sexta');
+      expect(s.log.filter((e) => e.key === 'ev:lanche' || e.key === 'ev:coxinha').length, `start ${startAge}`).toBe(1);
+    }
   });
 
   it('a bill the parents cover is a reason on screen that month, and gone once the money is there', () => {
@@ -198,8 +240,8 @@ describe('wellbeing follows how the player lives', () => {
 
   it('names every factor in pt-BR, and every wellbeing choice explains what it did', () => {
     const names = (strings as { app: { wbFactors: Record<string, string> } }).app.wbFactors;
-    for (const id of ['estilo', 'turma', 'bico', 'apoio', 'reserva', 'companhia', 'aperto', 'parcelas', 'dupla', 'vermelho', 'nome', 'apostas', 'pais']) expect(names[id], id).toBeTruthy();
-    for (const id of ['esgotamento', 'tempo_livre', 'duas_capivaras']) {
+    for (const id of ['estilo', 'turma', 'coxinha', 'bico', 'apoio', 'reserva', 'companhia', 'aperto', 'parcelas', 'dupla', 'vermelho', 'nome', 'apostas', 'pais']) expect(names[id], id).toBeTruthy();
+    for (const id of ['esgotamento', 'tempo_livre', 'coxinha', 'duas_capivaras']) {
       for (const c of ev(id).choices) expect((texts as Record<string, { choices: Record<string, { result?: string }> }>)[id]!.choices[c.id]!.result, `${id}/${c.id}`).toBeTruthy();
     }
   });

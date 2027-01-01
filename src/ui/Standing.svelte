@@ -4,7 +4,7 @@
   import { isAdult, LIFESTYLES } from '$engine/state';
   import type { SaveTarget, CardPolicy, Lifestyle } from '$engine/state';
   import { formatBRL } from '$engine/money';
-  import { leisureCost } from '$engine/sim';
+  import { fridayTreatCost, leisureCost } from '$engine/sim';
   import { t, strings } from '$lib/content';
   import Help from './Help.svelte';
 
@@ -59,9 +59,18 @@
     {#if !isAdult(s)}
       <label>
         <span>{ui('lanche')}<Help id="lanche" label={ui('lanche')} /></span>
-        <select value={s.standing.lanche} onchange={(e) => game.updateStanding({ lanche: (e.target as HTMLSelectElement).value as 'compra' | 'casa' })}>
+        <select value={s.standing.lanche} onchange={(e) => game.updateStanding({ lanche: (e.target as HTMLSelectElement).value as 'compra' | 'sexta' | 'casa' })}>
           <option value="compra">{ui('lancheCompra')}</option>
+          <option value="sexta">{ui('lancheSexta')} ({formatBRL(fridayTreatCost(s, params))}/mês)</option>
           <option value="casa">{ui('lancheCasa')}</option>
+        </select>
+      </label>
+    {:else}
+      <label>
+        <span>{ui('coxinha')}<Help id="coxinha" label={ui('coxinha')} /></span>
+        <select value={s.standing.lanche === 'sexta' ? 'sexta' : 'casa'} onchange={(e) => game.updateStanding({ lanche: (e.target as HTMLSelectElement).value as 'sexta' | 'casa' })}>
+          <option value="sexta">{ui('coxinhaSim')} ({formatBRL(fridayTreatCost(s, params))}/mês)</option>
+          <option value="casa">{ui('coxinhaNao')}</option>
         </select>
       </label>
     {/if}

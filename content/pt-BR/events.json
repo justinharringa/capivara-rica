@@ -28,11 +28,16 @@
   "lanche": {
     "title": "O lanche da escola",
     "body": "Sua mesada é {mesada} por mês. Comprar na cantina todo dia custa {cantina}. Levar de casa custa zero e um pouco de orgulho.",
-    "capi": "A cantina não é vilã. Mas ela cobra todo dia, e todo dia é 20 vezes por mês.",
+    "capi": "A cantina não é vilã. Mas ela cobra todo dia, e todo dia é 20 vezes por mês. Eu espero a sexta, e a coxinha fica até mais gostosa.",
     "choices": {
       "cantina": {
         "label": "Comprar na cantina",
         "detail": "{cantina} por mês"
+      },
+      "sexta": {
+        "label": "De casa, e coxinha na sexta",
+        "detail": "{sexta} por mês, com suco",
+        "result": "Toda sexta tem coxinha. Custa pouco e puxa seu bem-estar pra cima todo mês."
       },
       "casa": {
         "label": "Levar de casa",
@@ -708,13 +713,30 @@
       },
       "bico": {
         "label": "Pegar bicos no fim de semana",
-        "detail": "{bico} a mais por mês, durante um ano, sem folga",
+        "detail": "{bico} a mais por mês, durante um ano, sem folga e sem turma",
         "result": "Entra dinheiro todo mês, por um ano. Nesse ano a turma fica pra depois, e seu bem-estar vai cair aos poucos."
       },
       "nada": {
         "label": "Deixar rolar",
         "detail": "O celular decide",
         "result": "As horas passaram. Ninguém lembra direito como."
+      }
+    }
+  },
+  "coxinha": {
+    "title": "Sexta tem coxinha?",
+    "body": "Fim do expediente, e a padaria da esquina acabou de fritar. Uma coxinha com suco toda sexta dá {sexta} por mês.",
+    "capi": "Eu guardo dinheiro todo mês e como coxinha toda sexta. Cabe nos dois, porque é uma por semana.",
+    "choices": {
+      "sexta": {
+        "label": "Coxinha toda sexta",
+        "detail": "{sexta} por mês",
+        "result": "Virou ritual. Um gasto pequeno e planejado que puxa seu bem-estar pra cima todo mês."
+      },
+      "nao": {
+        "label": "Hoje não",
+        "detail": "Dá pra mudar depois em Ordens mensais",
+        "result": "Tudo bem. A padaria continua ali."
       }
     }
   },

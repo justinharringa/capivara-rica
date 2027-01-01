@@ -42,14 +42,15 @@
   let horizon = $state(40);
   const today = (v: number) => Math.round(v / s.macro.priceIndex);
   // With nothing saved and nothing left over, the question becomes "what if I start now?".
-  const fresh = $derived(base <= 0 && monthly <= 0);
+  const empty = $derived(base <= 0);
+  const fresh = $derived(empty && monthly <= 0);
   const deposit = $derived(fresh ? params.snowballMonthly : today(monthly));
   const owed = $derived(debtTotal(s));
   // In debt, the first step is the debt: a card at 15% a month beats any investment, against you.
-  const codaBody = $derived(ui(fresh ? (owed > 0 ? 'codaBodyDebt' : 'codaBodyStart') : monthly <= 0 ? 'codaBodyNoSaving' : 'codaBody'));
+  const codaBody = $derived(ui(empty ? (owed > 0 ? 'codaBodyDebt' : 'codaBodyStart') : monthly <= 0 ? 'codaBodyNoSaving' : 'codaBody'));
   // Money that loses to inflation has no interest on interest to show, and must not look as if it did.
   const grows = $derived(realRate > 0);
-  const codaResult = $derived(ui(!grows ? 'codaResultNoGrowth' : fresh ? 'codaResultStart' : monthly <= 0 ? 'codaResultNoSaving' : 'codaResult'));
+  const codaResult = $derived(ui(!grows ? 'codaResultNoGrowth' : empty ? 'codaResultStart' : monthly <= 0 ? 'codaResultNoSaving' : 'codaResult'));
   const future = $derived(growthSplit(today(base), deposit, realRate, 30));
   const totalAt = (age: number) => {
     const d = future[age - 30]!;
@@ -147,7 +148,7 @@
       </div>
       {#if grows}
       <p aria-live="polite"><strong>{t(ui('codaLong'), { idade: horizon, valor: totalAt(horizon), juros: Math.max(0, future[horizon - 30]!.onInterest) })}</strong></p>
-      <GrowthChart points={future.slice(0, horizon - 30 + 1)} startAge={30} depositedLabel={ui(fresh ? 'splitDeposited' : 'splitBase')} interestLabel={ui('splitBaseInterest')} note={t(ui('codaNote'), { taxa: Math.round(params.realRateLongRun * 100) })} />
+      <GrowthChart points={future.slice(0, horizon - 30 + 1)} startAge={30} depositedLabel={ui(empty ? 'splitDeposited' : monthly <= 0 ? 'splitBaseOnly' : 'splitBase')} interestLabel={ui('splitBaseInterest')} note={t(ui('codaNote'), { taxa: Math.round(params.realRateLongRun * 100) })} />
       <p class="capi-line small"><span aria-hidden="true">🐾</span> {ui('codaCapi')}</p>
       {:else}
       <p aria-live="polite"><strong>{t(ui('codaNoGrowth'), { idade: horizon, valor: totalAt(horizon), onde: s.standing.saveInto })}</strong></p>

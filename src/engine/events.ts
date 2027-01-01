@@ -25,6 +25,7 @@ import {
   netWorth,
   startChapter,
   atChapterBoundary,
+  fridayTreatCost,
 } from './sim';
 import { chapterOf, CHAPTERS } from './state';
 import { BICO_MONTHS, HABIT, LOW_MONTHS_TO_STOP, averageWellbeing, isExhausted } from './wellbeing';
@@ -220,12 +221,13 @@ export const EVENTS: EventDef[] = [
     // 14 used to skip the question and pay the default cantina for four years.
     passthrough: true,
     eligible: ({ s }) => !isAdult(s),
-    vars: ({ s, p }) => ({ cantina: priced(s, p.lanchePrice * p.schoolDaysPerMonth), mesada: monthlyIncome(s, p) }),
+    vars: ({ s, p }) => ({ cantina: priced(s, p.lanchePrice * p.schoolDaysPerMonth), sexta: fridayTreatCost(s, p), mesada: monthlyIncome(s, p) }),
     choices: [
       { id: 'cantina', apply: ({ s }) => setStanding(s, { lanche: 'compra' }) },
+      // The Capivara's pick: a small joy that fits the budget. She does not only think about money.
+      { id: 'sexta', tags: ['capivara'], apply: ({ s }) => setStanding(s, { lanche: 'sexta' }) },
       {
         id: 'casa',
-        tags: ['capivara'],
         apply: ({ s }) => {
           setStanding(s, { lanche: 'casa' });
           bumpWellbeing(s, -2);
@@ -954,7 +956,7 @@ export const EVENTS: EventDef[] = [
     // is what the Capivara does.
     id: 'esgotamento',
     kind: 'conditional',
-    eligible: ({ s }) => (s.flags.mesesExausto ?? 0) >= LOW_MONTHS_TO_STOP && (!s.flags.esgotamentoMonth || s.month - s.flags.esgotamentoMonth >= 24),
+    eligible: ({ s }) => (s.flags.mesesExausto ?? 0) >= LOW_MONTHS_TO_STOP && (!s.flags.esgotamentoMonth || s.month - s.flags.esgotamentoMonth >= 25),
     vars: ({ s, p }) => ({ custo: s.career.job === 'ifood' ? Math.round(monthlyIncome(s, p) * p.restUnpaidMonthShare) : 0 }),
     choices: [
       {
@@ -1037,6 +1039,18 @@ export const EVENTS: EventDef[] = [
           s.flags.habito = HABIT.nenhum;
         },
       },
+    ],
+  },
+  {
+    // The adult version of the lunch question, for a life that has no Friday treat yet.
+    id: 'coxinha',
+    kind: 'scheduled',
+    once: true,
+    eligible: ({ s }) => isAdult(s) && s.month >= 4 && s.career.job !== 'nenhum' && s.cash >= 0 && s.standing.lanche !== 'sexta',
+    vars: ({ s, p }) => ({ sexta: fridayTreatCost(s, p) }),
+    choices: [
+      { id: 'sexta', tags: ['capivara'], apply: ({ s }) => setStanding(s, { lanche: 'sexta' }) },
+      { id: 'nao', apply: () => {} },
     ],
   },
   {
