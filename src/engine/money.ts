@@ -25,6 +25,35 @@ export function futureValueOfSeries(monthly: Centavos, rateMonthly: number, mont
   return Math.round(monthly * ((g - 1) / rateMonthly) * (1 + rateMonthly));
 }
 
+/** Where a balance came from, at the end of a year: what was put in, the interest on that, and the interest on interest. */
+export interface GrowthPoint {
+  year: number;
+  deposited: Centavos;
+  interest: Centavos;
+  onInterest: Centavos;
+}
+
+/**
+ * Grow `base` plus a monthly deposit for `years`, split by origin. `base` counts as deposited.
+ * The last point's total equals futureValueOfSeries (plus the grown base) to the rounding.
+ */
+export function growthSplit(base: Centavos, monthly: Centavos, rateMonthly: number, years: number): GrowthPoint[] {
+  let deposited = base;
+  let simple = 0;
+  let balance = base;
+  const out: GrowthPoint[] = [{ year: 0, deposited: base, interest: 0, onInterest: 0 }];
+  for (let m = 1; m <= years * 12; m += 1) {
+    deposited += monthly;
+    simple += deposited * rateMonthly;
+    balance = (balance + monthly) * (1 + rateMonthly);
+    if (m % 12 === 0) {
+      const interest = Math.round(simple);
+      out.push({ year: m / 12, deposited, interest, onInterest: Math.round(balance) - deposited - interest });
+    }
+  }
+  return out;
+}
+
 /** Price (PMT) of a loan: level instalment for `principal` at `rateMonthly` over `n` months. */
 /**
  * Parse what a person types into a reais field, into centavos. Accepts "10,50", "10.50",

@@ -115,7 +115,7 @@ describe('save migrations', () => {
     const f = fixtures.find((x) => x.name === 'save-v1-gastao-loans.json')!;
     const raw = f.save as GameState;
     const s = migrateSave(structuredClone(f.save), p)!;
-    expect(s.version).toBe(3);
+    expect(s.version).toBe(CURRENT_SAVE_VERSION);
     expect(s.fgts).toBe(Math.round(raw.career.salary * (raw.career.job === 'aprendiz' ? p.fgtsRateApprentice : raw.career.job === 'nenhum' || raw.career.job === 'ifood' ? 0 : p.fgtsRate) * raw.career.monthsInJob));
     expect(s.actions.length).toBe(raw.log.filter((e) => e.key.startsWith('ch:')).length);
     expect(s.actions.every((a) => a.kind === 'choice')).toBe(true);
@@ -126,12 +126,34 @@ describe('save migrations', () => {
     const raw = f.save as GameState;
     const s = migrateSave(structuredClone(f.save), p)!;
     expect(s.standing.lifestyle).toBe('normal');
-    expect(s.stats).toEqual({ interestEarned: 0, interestPaid: 0, leisureSpent: 0 });
+    expect(s.stats).toEqual({ interestEarned: 0, interestOnInterest: 0, interestPaid: 0, leisureSpent: 0 });
     expect(s.lastMonth).toBeNull();
     expect(s.chapterStart.ageMonths).toBe(raw.ageMonths);
     // The baseline was taken before v3 added FGTS, which the v2 step then estimates.
     expect(s.chapterStart.netWorth).toBe(netWorth({ ...s, fgts: 0 }));
     expect(s.flags.migratedAtMonth).toBe(raw.month);
+  });
+
+  it('the v3 step counts interest on interest from the update, and leaves the other statistics alone', () => {
+    const v3 = fixtures.find((f) => f.version === 3)!.save as GameState;
+    const s = migrateSave(structuredClone(v3), p)!;
+    expect(s.flags.onInterestSince).toBe(v3.month);
+    expect(s.flags.migratedAtMonth).toBeUndefined();
+    expect(s.stats.interestEarned).toBe(v3.stats.interestEarned);
+    const again = structuredClone(v3);
+    again.flags.migratedAtMonth = 7;
+    expect(migrateSave(again, p)!.flags.migratedAtMonth).toBe(7);
+  });
+
+  it('the v3 step rebuilds the stops whose texts gained vars, and renames the chapter count in the diary', () => {
+    for (const eventId of ['capitulo', 'revisao_anual']) {
+      const v3 = structuredClone(fixtures.find((f) => f.version === 3)!.save) as GameState;
+      v3.pending = { eventId, choices: [{ id: 'ok', tags: [] }], vars: { total: 5 } };
+      v3.log.push({ month: 1, ageMonths: 168, kind: 'event', key: 'ev:capitulo', vars: { capitulo: 2, total: 5 } });
+      const s = migrateSave(v3, p)!;
+      expect(s.pending?.vars.bemEstar, eventId).toBeTypeOf('number');
+      expect(s.log.at(-1)!.vars).toEqual({ capitulo: 2, capitulos: 5 });
+    }
   });
 
   it('refuses what it cannot read, and never throws: garbage, no version, a newer version, a gap, a step that fails', () => {

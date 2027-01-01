@@ -8,6 +8,9 @@ export interface ShareCardInput {
   startAge: number;
   score: number;
   ghost: number;
+  /** Average wellbeing over the life, 0 to 100. */
+  wellbeing: number;
+  ghostWellbeing: number | null;
   /** Sprite file name under /capi/, without extension. */
   sprite: string;
   url: string;
@@ -71,14 +74,14 @@ export async function renderShareCard(input: ShareCardInput, base = '/'): Promis
   ctx.fillText(you, W / 2, 640);
   ctx.fillStyle = '#5a5247';
   ctx.font = `500 32px ${family}`;
-  ctx.fillText('Você', W / 2, 690);
+  ctx.fillText(`Você · bem-estar ${input.wellbeing}`, W / 2, 690);
 
   ctx.fillStyle = '#1d4ed8';
   fit(ctx, ghost, W - 240, 72, family, '800');
   ctx.fillText(ghost, W / 2, 800);
   ctx.fillStyle = '#5a5247';
   ctx.font = `500 32px ${family}`;
-  ctx.fillText('A Capivara, com a mesma sorte', W / 2, 850);
+  ctx.fillText(`A Capivara, com a mesma sorte${input.ghostWellbeing === null ? '' : ` · bem-estar ${input.ghostWellbeing}`}`, W / 2, 850);
 
   const verdict = input.score >= input.ghost ? 'Ganhei da Capivara.' : 'A Capivara ganhou. Por enquanto.';
   ctx.fillStyle = '#c2410c';

@@ -7,7 +7,7 @@
  * Starts a Vite preview server itself, in-process, and closes it on the way out. Exits 1 on any violation and prints the element and the fix
  * axe suggests. Screens: start; first month (guide + first stop); help and "Mover dinheiro"
  * open; the outcome card after a choice; the guess form of the first-investment stop; the
- * chapter card at 14; the end screen. Stops are answered with their first choice, which
+ * chapter card at 14; the end screen, before and after the coda's reveal. Stops are answered with their first choice, which
  * reaches the end in under a minute.
  *
  * Playwright's own Chromium is used unless PW_CHROMIUM_PATH points at another binary (the
@@ -49,6 +49,10 @@ async function resolveStop(p: Page, scheme: string, audited: Set<string>): Promi
     await guess.fill('15000');
     await p.getByRole('button', { name: 'Revelar' }).click();
     await p.waitForTimeout(200);
+    if (!audited.has('stop-growth-chart')) {
+      audited.add('stop-growth-chart');
+      await audit(p, scheme, 'stop-growth-chart');
+    }
   }
   const choice = await p.$('.stop .choices button');
   if (!choice) return false;
@@ -118,6 +122,10 @@ async function run(scheme: 'light' | 'dark'): Promise<void> {
     const h1 = await p.$eval('h1', (e) => e.textContent).catch(() => null);
     if (!h1) throw new Error('the end screen was not reached');
     await audit(p, scheme, 'end');
+    await p.fill('.coda input', '300000');
+    await p.locator('.coda button.primary').click();
+    await p.waitForTimeout(200);
+    await audit(p, scheme, 'end-coda-revealed');
   } finally {
     await browser.close();
   }

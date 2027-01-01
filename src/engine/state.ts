@@ -100,6 +100,8 @@ export interface Standing {
 export interface Stats {
   /** Interest credited on poupança, Tesouro and CDB. */
   interestEarned: Centavos;
+  /** The part of interestEarned that was interest on earlier interest (the compounding itself). */
+  interestOnInterest: Centavos;
   /** Rotativo and parcelado charges, loan interest and cheque especial. */
   interestPaid: Centavos;
   /** Discretionary spending (lifestyle) actually paid. */
@@ -117,6 +119,8 @@ export interface MonthSummary {
   /** The standing order that left cash for savings. */
   saved: Centavos;
   interestEarned: Centavos;
+  /** The part of interestEarned that came from earlier interest. */
+  interestOnInterest: Centavos;
   interestPaid: Centavos;
   betsLost: Centavos;
   cashBefore: Centavos;
@@ -200,7 +204,7 @@ export type Action =
   | { kind: 'withdraw'; month: number; target: SaveTarget; amount: Centavos };
 
 export interface GameState {
-  version: 3;
+  version: 4;
   seed: number;
   startAge: StartAge;
   /** Months since the game started. */

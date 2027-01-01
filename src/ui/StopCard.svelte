@@ -1,9 +1,14 @@
 <script lang="ts">
   import { game } from '$lib/game.svelte';
   import { events, t, ui } from '$lib/content';
-  import type { Stop } from '$engine/state';
+  import type { SaveTarget, Stop } from '$engine/state';
   import { formatBRL, parseReais } from '$engine/money';
   import Chart from './Chart.svelte';
+  import GrowthChart from './GrowthChart.svelte';
+  import { growthSplit } from '$engine/money';
+  import { monthlyRate } from '$engine/investments';
+  import { averageWellbeing } from '$engine/wellbeing';
+  import { params } from '$lib/game.svelte';
   import { seen, markSeen } from '$lib/seen';
 
   let { stop }: { stop: Stop } = $props();
@@ -22,6 +27,8 @@
   let guess = $state('');
   let revealed = $state(false);
   const isGuess = $derived(stop.eventId === 'primeira_aplicacao');
+  const growth = $derived(isGuess ? growthSplit(0, Number(stop.vars.mensal), monthlyRate(game.state!, params, stop.vars.onde as SaveTarget), 10) : []);
+  const ghostWellbeing = $derived(isChapter && ghostHistory.length ? averageWellbeing(ghostHistory, game.state!.chapterStart.ageMonths) : null);
 </script>
 
 <section class="card stop" aria-live="polite">
@@ -40,6 +47,7 @@
         Seu palpite: <strong>{formatBRL(Math.max(0, parseReais(guess)))}</strong>.
         Resultado: <strong>{formatBRL(Number(stop.vars.dezAnos))}</strong>, dos quais {formatBRL(Number(stop.vars.depositado))} foram depósitos.
       </p>
+      <GrowthChart points={growth} note={ui('splitNominal')} />
     {/if}
     {#if isChapter}
       <div class="grid two chapter-grid">
@@ -55,6 +63,10 @@
         {/if}
         <div class="stat"><div class="label">{ui('chapterInterest')}</div><div class="value good">{formatBRL(Number(stop.vars.juros))}</div></div>
         <div class="stat"><div class="label">{ui('chapterInterestPaid')}</div><div class="value" class:bad={Number(stop.vars.jurosPagos) > 0}>{formatBRL(Number(stop.vars.jurosPagos))}</div></div>
+        <div class="stat"><div class="label">{ui('chapterWellbeing')}</div><div class="value">{stop.vars.bemEstar}</div></div>
+        {#if ghostWellbeing !== null}
+          <div class="stat ghost"><div class="label">{ui('chapterGhostWellbeing')}</div><div class="value">{ghostWellbeing}</div></div>
+        {/if}
       </div>
       {#if game.state!.flags.migratedAtMonth !== undefined && game.state!.chapterStart.ageMonths === game.state!.startAge * 12 + game.state!.flags.migratedAtMonth}
         <p class="small muted">{t(ui('statsSince'), { idade: Math.floor(game.state!.chapterStart.ageMonths / 12) })}</p>

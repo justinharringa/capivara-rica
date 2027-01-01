@@ -1,6 +1,6 @@
 import brJson from '$data/br/2026-11.json';
 import { loadParams, type ParamFile } from '$engine/params';
-import type { GameState, StartAge, Standing, CardPolicy, SaveTarget } from '$engine/state';
+import type { GameState, HistoryPoint, StartAge, Standing, CardPolicy, SaveTarget } from '$engine/state';
 import { newGame, stepMonth, choose, setStanding, setCardPolicy, runWithPolicy, runWithPolicyFrom, debtTotal, committedMonthly, depositSavings, withdrawSavings } from '$engine/sim';
 import { savedTotal } from '$engine/investments';
 import { capivaraPolicy } from '$engine/policies';
@@ -13,6 +13,8 @@ export const params = loadParams(brJson as ParamFile);
 export interface Outcome {
   eventId: string;
   choiceId: string;
+  /** The stop's vars, so labels and the result text render with their numbers. */
+  vars: Record<string, string | number>;
   cash: number;
   saved: number;
   debt: number;
@@ -94,12 +96,16 @@ export class Game {
 
   /** The ghost's net worth at the player's current age, or null before the ghost exists. */
   ghostNetWorthNow(): number | null {
+    return this.ghostNow()?.netWorth ?? null;
+  }
+
+  /** The ghost's month at the player's current age: her money and her wellbeing. */
+  ghostNow(): HistoryPoint | null {
     const s = this.state;
     const g = this.ghost;
     if (!s || !g) return null;
-    const i = s.ageMonths - s.startAge * 12;
-    const h = g.history[i];
-    return h && h.ageMonths === s.ageMonths ? h.netWorth : null;
+    const h = g.history[s.ageMonths - s.startAge * 12];
+    return h && h.ageMonths === s.ageMonths ? h : null;
   }
 
   /** The ghost's history up to the player's current age, for a chapter chart. */
@@ -152,6 +158,7 @@ export class Game {
     this.lastOutcome = {
       eventId: stop.eventId,
       choiceId,
+      vars: { ...stop.vars, ...(stop.choices.find((c) => c.id === choiceId)?.vars ?? {}) },
       cash: after.cash - before.cash,
       saved: after.saved - before.saved,
       debt: after.debt - before.debt,

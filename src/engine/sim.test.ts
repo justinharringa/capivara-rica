@@ -39,10 +39,16 @@ describe('a whole life', () => {
     }
   });
 
-  it('starting at 10 ends richer than starting at 18 for the same prudent policy', () => {
-    const young = runWithPolicy({ seed: 77, startAge: 10 }, p, capivaraPolicy);
-    const adult = runWithPolicy({ seed: 77, startAge: 18 }, p, capivaraPolicy);
-    expect(score(young)).toBeGreaterThan(score(adult));
+  it('starting at 10 ends richer than starting at 18 for the same prudent policy, in most lives', () => {
+    // Most, not all: the two starts live different events, and a layoff or a failed SISU can
+    // outweigh eight years of pocket money on any one seed.
+    let wins = 0;
+    for (let seed = 1; seed <= 40; seed += 1) {
+      const young = runWithPolicy({ seed, startAge: 10 }, p, capivaraPolicy);
+      const adult = runWithPolicy({ seed, startAge: 18 }, p, capivaraPolicy);
+      if (score(young) > score(adult)) wins += 1;
+    }
+    expect(wins).toBeGreaterThanOrEqual(30);
   });
 
   it('never leaves the ghost without an available choice', () => {

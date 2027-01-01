@@ -130,6 +130,9 @@ export const PARAM_KEYS = [
   'seguroDesempregoMonthsMax',
   'seguroDesempregoMax',
   'layoffAnnualProb',
+  'realRateLongRun',
+  'snowballMonthly',
+  'restUnpaidMonthShare',
 ] as const;
 
 export type ParamKey = (typeof PARAM_KEYS)[number];
