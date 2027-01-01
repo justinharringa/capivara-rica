@@ -25,7 +25,7 @@ import { accrueInvestments, deposit, drawDown, investedTotal, liquid, spendable,
 import { settleCard, chargeCard, accrueRotativo } from './card';
 import { annualRaise, jobSalary, netPay, LEVEL_RANK } from './career';
 import type { JobId } from './state';
-import { doesGigs, driftWellbeing, studyStalls } from './wellbeing';
+import { doesGigs, driftWellbeing, practiceHobby, studyStalls } from './wellbeing';
 import { EVENTS, type EventDef, type EventContext } from './events';
 
 // ---------------------------------------------------------------------------
@@ -598,6 +598,7 @@ export function stepMonth(s: GameState, p: Params): void {
 
   // 10. Wellbeing drifts toward what this life looks like: habits, debts, rest (wellbeing.ts).
   driftWellbeing(s, p);
+  practiceHobby(s);
   if (doesGigs(s)) s.flags.bicoMeses = s.flags.bicoMeses! - 1;
   if (s.negativadoUntilMonth !== null && s.month >= s.negativadoUntilMonth) {
     s.negativadoUntilMonth = null;

@@ -134,6 +134,8 @@ export const PARAM_KEYS = [
   'realRateLongRun',
   'snowballMonthly',
   'restUnpaidMonthShare',
+  'hobbyGuitarPrice',
+  'hobbyDrawingPrice',
 ] as const;
 
 export type ParamKey = (typeof PARAM_KEYS)[number];

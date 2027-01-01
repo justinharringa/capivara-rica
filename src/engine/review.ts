@@ -79,6 +79,8 @@ export function replay(s: GameState, p: Params, onStop?: (state: GameState, inde
   return r;
 }
 
+const TIME_EVENTS: ReadonlySet<string> = new Set(['hobby', 'hobby_novo', 'domingo_vovo']);
+
 type ChoiceAction = Extract<Action, { kind: 'choice' }>;
 
 /**
@@ -146,6 +148,8 @@ export function costliestDecisions(s: GameState, p: Params, policy: Policy, n = 
     const alt = taggedChoice(state.pending);
     // Skipping the Friday treat only saves money; any cost found here is a later event shifting.
     if (alt === 'sexta' && a.choiceId !== 'cantina') return;
+    // Time with a hobby or with Grandma is not a money decision, whichever way the player went.
+    if (TIME_EVENTS.has(a.eventId)) return;
     if (alt && alt !== a.choiceId) forks.push({ index, before: structuredClone(state), alt });
   });
   if (!replayed || !replayed.ended || score(replayed) !== score(s)) return null;

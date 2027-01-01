@@ -197,6 +197,8 @@
     "wbFactors": {
       "estilo": "estilo de vida",
       "turma": "turma toda semana",
+      "hobby": "hobby",
+      "vovo": "domingo na vovó",
       "coxinha": "coxinha de sexta",
       "bico": "fins de semana de bico",
       "apoio": "apoio de quem te ouve",
@@ -209,6 +211,12 @@
       "nome": "nome sujo",
       "apostas": "apostas todo mês",
       "pais": "seus pais cobrindo a conta"
+    },
+    "hobbies": {
+      "futebol": "futebol",
+      "violao": "violão",
+      "desenho": "desenho",
+      "cozinha": "cozinha"
     },
     "chapterWellbeing": "Seu bem-estar médio",
     "chapterGhostWellbeing": "Bem-estar médio da Capivara",
@@ -278,6 +286,7 @@
     "ingles_concluido": "Curso de inglês concluído: o salário subiu.",
     "apostas_subiram": "A aposta mensal foi subindo: já está em {aposta}.",
     "estudo_lento": "Com você exausto, o estudo passou a render metade.",
+    "hobby_cresceu": "Seu hobby ({hobby}) cresceu com a prática: agora puxa seu bem-estar em +{pontos}.",
     "marco_lanche": "Seus juros deste mês ({juros}) já pagam um lanche na cantina.",
     "marco_celular": "Seus juros deste mês ({juros}) já pagam o plano do celular. Todo mês, sem trabalhar por isso.",
     "marco_cesta": "Seus juros deste mês ({juros}) já pagam uma cesta básica inteira."
@@ -289,7 +298,7 @@
     "debt": "Fatura e rotativo do cartão, as parcelas que ainda faltam, empréstimos e cheque especial.",
     "income": "O que entra por mês: salário líquido (ou mesada) mais o Pé-de-Meia.",
     "committed": "Quanto da renda já está prometido a parcelas, empréstimos e o mínimo do cartão. Acima de 30% acende o amarelo; 40%, o vermelho.",
-    "wellbeing": "Como você está, de 0 a 100. Compra sobe na hora e passa. O que fica é o jeito de viver: amigos, descanso, reserva e poucas dívidas. Uma coxinha fora da rotina dá +2, e o efeito logo passa. Se você já come toda sexta ou todo dia, ou comeu outra avulsa há menos de 3 meses, é gostosa, mas não muda o bem-estar.",
+    "wellbeing": "Como você está, de 0 a 100. Compra sobe na hora e passa. O que fica é o jeito de viver: amigos, família, hobby (que cresce com os anos), descanso, reserva e poucas dívidas. Uma coxinha fora da rotina dá +2, e o efeito logo passa. Se você já come toda sexta ou todo dia, ou comeu outra avulsa há menos de 3 meses, é gostosa, mas não muda o bem-estar.",
     "ghostNow": "O patrimônio da Capivara jogando a mesma vida, com a mesma sorte, até esta idade. A diferença é só escolha.",
     "cardInfo": "Limite, saldo no rotativo e quanto de juros a lei ainda deixa cobrar (teto de 100% da dívida).",
     "savePct": "Do que sobra no fim do mês (renda − gastos − parcelas), esta parte sai da conta e vai pra onde você guarda. Guardar 80% ou mais aperta e pesa no bem-estar.",

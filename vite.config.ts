@@ -7,9 +7,25 @@ import { fileURLToPath, URL } from 'node:url';
 // /capivara-rica/) or from the root of a custom domain (Cloudflare Pages: /).
 const base = `/${(process.env.BASE_PATH ?? '/').replace(/^\/+|\/+$/g, '')}/`.replace('//', '/');
 
+/**
+ * The game reads only `value` from data/<country>/*.json. Sources and notes stay in the
+ * repository, where check-data.ts needs them, instead of travelling to every player's phone.
+ */
+const leanParams = {
+  name: 'lean-params',
+  enforce: 'pre' as const,
+  transform(code: string, id: string) {
+    if (!/\/data\/[a-z]{2}\/[^/]+\.json$/.test(id)) return null;
+    const file = JSON.parse(code) as { params: Record<string, { value: number }> };
+    const params = Object.fromEntries(Object.entries(file.params).map(([key, { value }]) => [key, { value }]));
+    return { code: JSON.stringify({ ...file, params }), map: null };
+  },
+};
+
 export default defineConfig({
   base,
   plugins: [
+    leanParams,
     svelte(),
     VitePWA({
       registerType: 'autoUpdate',

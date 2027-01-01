@@ -83,6 +83,8 @@ describe('wellbeing follows how the player lives', () => {
   it('every factor moves the target by its own amount', () => {
     const cases: Array<[string, number, (s: GameState) => void]> = [
       ['turma', 8, (s) => (s.flags.habito = HABIT.turma)],
+      ['hobby', 2, (s) => (s.flags.hobby = 1)],
+      ['vovo', 3, (s) => (s.flags.vovo = 1)],
       ['bico', -6, (s) => (s.flags.bicoMeses = 3)],
       ['coxinha', 3, (s) => setStanding(s, { lanche: 'sexta' })],
       ['apoio', 6, (s) => (s.flags.apoioAte = s.month + 1)],
@@ -285,8 +287,8 @@ describe('wellbeing follows how the player lives', () => {
 
   it('names every factor in pt-BR, and every wellbeing choice explains what it did', () => {
     const names = (strings as { app: { wbFactors: Record<string, string> } }).app.wbFactors;
-    for (const id of ['estilo', 'turma', 'coxinha', 'bico', 'apoio', 'reserva', 'companhia', 'aperto', 'parcelas', 'dupla', 'vermelho', 'nome', 'apostas', 'pais']) expect(names[id], id).toBeTruthy();
-    for (const id of ['esgotamento', 'tempo_livre', 'coxinha', 'duas_capivaras']) {
+    for (const id of ['estilo', 'turma', 'hobby', 'vovo', 'coxinha', 'bico', 'apoio', 'reserva', 'companhia', 'aperto', 'parcelas', 'dupla', 'vermelho', 'nome', 'apostas', 'pais']) expect(names[id], id).toBeTruthy();
+    for (const id of ['esgotamento', 'tempo_livre', 'coxinha', 'duas_capivaras', 'hobby', 'hobby_novo', 'domingo_vovo']) {
       for (const c of ev(id).choices) expect((texts as Record<string, { choices: Record<string, { result?: string }> }>)[id]!.choices[c.id]!.result, `${id}/${c.id}`).toBeTruthy();
     }
   });

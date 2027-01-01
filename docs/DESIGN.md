@@ -70,6 +70,12 @@ operacional do que o código implementa hoje e do que falta.
   Coxinha avulsa (2027-01-01, pedido do Justin): botão no bem-estar, uma por mês, paga da conta e
   nunca no crédito. +2 que some em até dois meses, por cima da queda normal, e só 3 meses depois da última. Quem já come
   toda sexta ou todo dia não ganha nada com ela.
+  Hobby e vovó (2027-01-01, aprovados pelo Justin): duas perguntas a partir da infância, só em mês vazio (`idle`).
+  Hobby (futebol, violão, desenho, cozinha): de graça ou pago uma vez só; começa em +2 e cresce 15% por
+  ano de prática até +6, o mesmo formato dos juros compostos. Depois de 3 anos, um convite pra trocar: a novidade anima
+  mais na hora, mas a prática recomeça do zero. Almoço de domingo na vovó: de graça, +3 enquanto durar.
+  Bico no fim de semana pausa os dois, sem perder o que já foi praticado. Quem diz não é perguntado de novo em 5
+  anos. Nenhum dos dois entra em "As decisões que mais custaram".
   Compra é pico que passa; hábito muda a base. Abaixo de 40 o estudo anda na metade da velocidade,
   não há promoção e, depois de 3 meses, o jogo para e conversa (`esgotamento`, saída gratuita).
   A tela mostra cada fator, o bem-estar da Capivara ao lado, e o rosto dela segue o bem-estar
@@ -102,5 +108,5 @@ operacional do que o código implementa hoje e do que falta.
 - Parâmetros `secondary` fracos em `data/br/2026-11.json` (ver roadmap v0.2).
 - Percentual mínimo da fatura e leitura por operação do teto de 100%.
 - Custos de SENAI/SENAC/ETEC/cursinho.
-- Números: nenhum parâmetro é mais `placeholder`/`memory` (v0.2), mas 86 são `secondary` (e 21 `verified`, contados em 2026-11-14); os mais
+- Números: nenhum parâmetro é mais `placeholder`/`memory` (v0.2), mas 92 são `secondary` (e 21 `verified`, contados em 2027-01-01); os mais
   fracos estão listados no roadmap.
