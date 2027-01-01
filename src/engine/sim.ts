@@ -25,6 +25,7 @@ import { accrueInvestments, deposit, drawDown, investedTotal, liquid, spendable,
 import { settleCard, chargeCard, accrueRotativo } from './card';
 import { annualRaise, jobSalary, netPay, LEVEL_RANK } from './career';
 import type { JobId } from './state';
+import { driftWellbeing, studyStalls } from './wellbeing';
 import { EVENTS, type EventDef, type EventContext } from './events';
 
 // ---------------------------------------------------------------------------
@@ -42,7 +43,7 @@ export function newGame(opts: NewGameOptions, p: Params): GameState {
   const { seed, startAge } = opts;
   const adult = startAge >= 18;
   const s: GameState = {
-    version: 3,
+    version: 4,
     seed,
     startAge,
     month: 0,
@@ -90,7 +91,7 @@ export function newGame(opts: NewGameOptions, p: Params): GameState {
       wageIndex: 1,
     },
     flags: {},
-    stats: { interestEarned: 0, interestPaid: 0, leisureSpent: 0 },
+    stats: { interestEarned: 0, interestOnInterest: 0, interestPaid: 0, leisureSpent: 0 },
     lastMonth: null,
     chapterStart: { ageMonths: startAge * 12, netWorth: 0, interestEarned: 0, interestPaid: 0 },
     actions: [],
@@ -326,6 +327,20 @@ function pushHistory(s: GameState): void {
   });
 }
 
+/** The first time a month's interest alone pays for something everyday, the diary says so. */
+function logInterestMilestone(s: GameState, p: Params, interest: Centavos): void {
+  const marks: Array<[string, Centavos]> = [
+    ['marco_lanche', priced(s, p.lanchePrice)],
+    ['marco_celular', priced(s, p.phonePlan)],
+    ['marco_cesta', priced(s, p.cestaBasicaSP)],
+  ];
+  for (const [key, price] of marks) {
+    if (interest < price || s.flags[key]) continue;
+    s.flags[key] = 1;
+    log(s, 'good', key, { juros: interest });
+  }
+}
+
 function yearlyMacro(s: GameState, p: Params): void {
   const m = s.macro;
   // Inflation mean-reverts toward 4.5% a year, with noise; clamped to 2%..12%.
@@ -366,6 +381,7 @@ export function stepMonth(s: GameState, p: Params): void {
     committed: 0,
     saved: 0,
     interestEarned: 0,
+    interestOnInterest: 0,
     interestPaid: 0,
     betsLost: 0,
     cashBefore: s.cash,
@@ -492,8 +508,9 @@ export function stepMonth(s: GameState, p: Params): void {
       const limit = Math.max(income, priced(s, p.overdraftFloor));
       if (s.cash < -limit) {
         s.cash = -limit;
-        bumpWellbeing(s, -5);
         if (!isNegativado(s)) {
+          // Once, at the blow; from then on the dirty name weighs on the wellbeing target.
+          bumpWellbeing(s, -5);
           s.negativadoUntilMonth = s.month + p.negativacaoYears * 12;
           s.card.blocked = true;
           log(s, 'bad', 'conta_estourada', { limite: limit });
@@ -513,11 +530,12 @@ export function stepMonth(s: GameState, p: Params): void {
 
   // 8. Interest on savings.
   const investedBefore = investedTotal(s);
-  accrueInvestments(s, p);
+  summary.interestOnInterest = accrueInvestments(s, p);
   summary.interestEarned = investedTotal(s) - investedBefore;
+  logInterestMilestone(s, p, summary.interestEarned);
 
-  // 9. Study progress.
-  if (s.career.study) {
+  // 9. Study progress. Exhausted, every other month is paid for but does not count.
+  if (s.career.study && !studyStalls(s)) {
     s.career.study.remaining -= 1;
     if (s.career.study.remaining <= 0) {
       const t = s.career.study;
@@ -535,11 +553,8 @@ export function stepMonth(s: GameState, p: Params): void {
   }
   if (s.ageMonths === 18 * 12 && LEVEL_RANK[s.career.level] < LEVEL_RANK.medio) s.career.level = 'medio';
 
-  // 10. Wellbeing drifts back toward 60 (shifted by the lifestyle); being negativado weighs on it.
-  const target = 60 + lifestyleMood(s, p);
-  if (s.wellbeing < target) bumpWellbeing(s, 1);
-  else if (s.wellbeing > target) bumpWellbeing(s, -1);
-  if (isNegativado(s)) bumpWellbeing(s, -1);
+  // 10. Wellbeing drifts toward what this life looks like: habits, debts, rest (wellbeing.ts).
+  driftWellbeing(s, p);
   if (s.negativadoUntilMonth !== null && s.month >= s.negativadoUntilMonth) {
     s.negativadoUntilMonth = null;
     s.card.blocked = false;
@@ -550,6 +565,7 @@ export function stepMonth(s: GameState, p: Params): void {
   summary.cashAfter = s.cash;
   s.lastMonth = summary;
   s.stats.interestEarned += summary.interestEarned;
+  s.stats.interestOnInterest += summary.interestOnInterest;
   s.stats.interestPaid += summary.interestPaid;
 
   pushHistory(s);

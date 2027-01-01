@@ -1,12 +1,14 @@
 <script lang="ts">
   import { game, params } from '$lib/game.svelte';
   import { ui, t, events } from '$lib/content';
-  import { formatBRL, futureValueOfSeries, parseReais, annualToMonthly } from '$engine/money';
+  import { formatBRL, growthSplit, parseReais, annualToMonthly } from '$engine/money';
   import { score, netWorth, monthlyIncome, monthlyFixedCosts, committedMonthly } from '$engine/sim';
   import { monthlyRate } from '$engine/investments';
   import { renderShareCard, shareOrDownload } from '$lib/shareCard';
   import Capivara from './Capivara.svelte';
+  import { averageWellbeing, WELLBEING_BASE } from '$engine/wellbeing';
   import Chart from './Chart.svelte';
+  import GrowthChart from './GrowthChart.svelte';
 
   const s = $derived(game.state!);
   const g = $derived(game.ghost);
@@ -14,17 +16,30 @@
   const theirs = $derived(g ? score(g) : 0);
   const wealth = $derived(yours >= 20000000 ? 3 : yours >= 5000000 ? 2 : yours >= 1000000 ? 1 : 0);
   const sprite = $derived(yours >= theirs ? (wealth === 0 ? 'happy' : `happy${wealth}`) : `wealth${wealth}`);
+  const lived = $derived(averageWellbeing(s.history));
+  const ghostLived = $derived(g ? averageWellbeing(g.history) : null);
+  const well = $derived(lived >= WELLBEING_BASE);
+  const verdict = $derived(ui(yours >= theirs ? (well ? 'verdictRichWell' : 'verdictRichTired') : well ? 'verdictPoorWell' : 'verdictPoorTired'));
   let copied = $state(false);
   let shared = $state(false);
 
   // "E aos 40?": the current standing order kept for ten more years, compounding at the REAL
   // rate of the chosen instrument (nominal minus the inflation the game is running at), so the
   // answer is in the same reais of today as the score. Debt and locked money do not compound
-  // at a savings rate, so the base is what is actually invested, never negative.
+  // at a savings rate, so the base is what is actually invested, never negative. Decades ahead
+  // nobody can count on today's unusually high real Selic, so the rate is capped at the
+  // long-run one (params.realRateLongRun).
   const monthly = $derived(Math.max(0, Math.round(Math.max(0, monthlyIncome(s, params) - monthlyFixedCosts(s, params) - committedMonthly(s, params)) * s.standing.savePct)));
-  const realRate = $derived((1 + monthlyRate(s, params, s.standing.saveInto)) / (1 + annualToMonthly(s.macro.ipcaAnnual)) - 1);
+  const realRate = $derived(Math.min(annualToMonthly(params.realRateLongRun), (1 + monthlyRate(s, params, s.standing.saveInto)) / (1 + annualToMonthly(s.macro.ipcaAnnual)) - 1));
   const base = $derived(Math.max(0, netWorth(s) - s.fgts - s.peDeMeiaLocked));
-  const at40 = $derived(Math.round((base * Math.pow(1 + realRate, 120) + futureValueOfSeries(monthly, realRate, 120)) / s.macro.priceIndex));
+  const HORIZONS = [40, 50, 60];
+  let horizon = $state(40);
+  const today = (v: number) => Math.round(v / s.macro.priceIndex);
+  const future = $derived(growthSplit(today(base), today(monthly), realRate, 30));
+  const totalAt = (age: number) => {
+    const d = future[age - 30]!;
+    return d.deposited + d.interest + d.onInterest;
+  };
   let guess = $state('');
   let revealed = $state(false);
 
@@ -35,7 +50,7 @@
   const choiceLabel = (d: { eventId: string; month: number }, choiceId: string): string => t(events[d.eventId]?.choices[choiceId]?.label ?? choiceId, stopVars(d));
 
   async function share() {
-    const text = t(ui('shareText'), { start: s.startAge, score: yours, ghost: theirs, url: location.origin + location.pathname });
+    const text = t(ui('shareText'), { start: s.startAge, score: yours, ghost: theirs, bemEstar: lived, url: location.origin + location.pathname });
     try {
       if (navigator.share) {
         await navigator.share({ text });
@@ -54,9 +69,9 @@
   }
 
   async function shareImage() {
-    const blob = await renderShareCard({ startAge: s.startAge, score: yours, ghost: theirs, sprite, url: location.origin + location.pathname }, import.meta.env.BASE_URL);
+    const blob = await renderShareCard({ startAge: s.startAge, score: yours, ghost: theirs, wellbeing: lived, ghostWellbeing: ghostLived, sprite, url: location.origin + location.pathname }, import.meta.env.BASE_URL);
     if (!blob) return;
-    const text = t(ui('shareText'), { start: s.startAge, score: yours, ghost: theirs, url: location.origin + location.pathname });
+    const text = t(ui('shareText'), { start: s.startAge, score: yours, ghost: theirs, bemEstar: lived, url: location.origin + location.pathname });
     const how = await shareOrDownload(blob, text);
     if (how === 'downloaded') {
       shared = true;
@@ -67,7 +82,7 @@
 
 <div class="container">
   <header class="row">
-    <Capivara size={96} {wealth} mood={yours >= theirs ? 'happy' : 'calm'} />
+    <Capivara size={96} {wealth} mood={well || yours >= theirs ? 'happy' : 'calm'} />
     <div>
       <h1>{ui('endTitle')}</h1>
       <p class="muted">{ui('endScore')}</p>
@@ -77,10 +92,15 @@
   <div class="grid two">
     <div class="stat"><div class="label">{ui('you')}</div><div class="value big">{formatBRL(yours)}</div></div>
     <div class="stat"><div class="label">{ui('ghost')}</div><div class="value big">{formatBRL(theirs)}</div></div>
+    <div class="stat"><div class="label">{ui('endWellbeing')}</div><div class="value big">{lived} <span class="small muted">de 100</span></div></div>
+    {#if ghostLived !== null}
+      <div class="stat"><div class="label">{ui('endGhostWellbeing')}</div><div class="value big">{ghostLived} <span class="small muted">de 100</span></div></div>
+    {/if}
   </div>
+  <p class="verdict">{verdict}</p>
 
   <div class="grid two">
-    <div class="stat"><div class="label">{ui('endInterest')}</div><div class="value good">{formatBRL(s.stats.interestEarned)}</div></div>
+    <div class="stat"><div class="label">{ui('endInterest')}</div><div class="value good">{formatBRL(s.stats.interestEarned)}</div><div class="small muted">{ui('endOnInterest')}: {formatBRL(s.stats.interestOnInterest)}</div></div>
     <div class="stat"><div class="label">{ui('endInterestPaid')}</div><div class="value" class:bad={s.stats.interestPaid > 0}>{formatBRL(s.stats.interestPaid)}</div></div>
   </div>
   {#if s.flags.migratedAtMonth !== undefined}
@@ -89,7 +109,7 @@
 
   <section class="card coda">
     <h2>{ui('codaTitle')}</h2>
-    <p>{t(ui('codaBody'), { mensal: monthly, onde: s.standing.saveInto })}</p>
+    <p>{t(ui('codaBody'), { mensal: today(monthly), onde: s.standing.saveInto })}</p>
     {#if !revealed}
       <label class="small">
         {ui('codaGuess')}
@@ -99,8 +119,15 @@
     {:else}
       <p class="reveal">
         Seu palpite: <strong>{formatBRL(Math.max(0, parseReais(guess)))}</strong>.
-        {t(ui('codaResult'), { aos40: at40, depositado: monthly * 120 })}
+        {t(ui('codaResult'), { aos40: totalAt(40), depositado: today(monthly) * 120 })}
       </p>
+      <div class="row horizons" role="group" aria-label={ui('codaPick')}>
+        {#each HORIZONS as h (h)}
+          <button type="button" aria-pressed={horizon === h} onclick={() => (horizon = h)}>{t(ui('codaHorizon'), { idade: h })}</button>
+        {/each}
+      </div>
+      <p aria-live="polite"><strong>{t(ui('codaLong'), { idade: horizon, valor: totalAt(horizon), juros: Math.max(0, future[horizon - 30]!.onInterest) })}</strong></p>
+      <GrowthChart points={future.slice(0, horizon - 30 + 1)} startAge={30} note={t(ui('codaNote'), { taxa: Math.round(params.realRateLongRun * 100) })} />
       <p class="capi-line small"><span aria-hidden="true">🐾</span> {ui('codaCapi')}</p>
     {/if}
   </section>
@@ -157,6 +184,17 @@
   }
   .coda {
     border-color: var(--brand);
+  }
+  .verdict {
+    font-weight: 600;
+  }
+  .horizons {
+    margin-bottom: 10px;
+  }
+  .horizons [aria-pressed='true'] {
+    border-color: var(--brand);
+    box-shadow: inset 0 0 0 1px var(--brand);
+    font-weight: 600;
   }
   .reveal {
     background: var(--surface-2);

@@ -33,8 +33,13 @@ export function deposit(lot: Lot, amount: Centavos): void {
   lot.principal += amount;
 }
 
-/** Accrue one month of interest on every lot. Tesouro pays the B3 custody fee above the exemption. */
-export function accrueInvestments(s: GameState, p: Params): void {
+/**
+ * Accrue one month of interest on every lot. Tesouro pays the B3 custody fee above the exemption.
+ * Returns the part of the month's interest earned on earlier interest rather than on deposits:
+ * the compounding itself, which the screens show on its own.
+ */
+export function accrueInvestments(s: GameState, p: Params): Centavos {
+  let onInterest = 0;
   const lots: Array<[SaveTarget, Lot]> = [
     ['poupanca', s.inv.poupanca],
     ['tesouroSelic', s.inv.tesouroSelic],
@@ -46,9 +51,11 @@ export function accrueInvestments(s: GameState, p: Params): void {
     if (target === 'tesouroSelic' && lot.balance > p.tesouroCustodyExemptUpTo) {
       gain -= interestOn(lot.balance - p.tesouroCustodyExemptUpTo, p.tesouroCustodyAnnual / 12);
     }
+    onInterest += Math.round((gain * Math.max(0, lot.balance - lot.principal)) / lot.balance);
     lot.balance += gain;
     lot.holdingMonths += 1;
   }
+  return onInterest;
 }
 
 export interface Redemption {

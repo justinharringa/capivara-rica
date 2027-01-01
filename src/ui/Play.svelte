@@ -12,6 +12,7 @@
   import Outcome from './Outcome.svelte';
   import Stat from './Stat.svelte';
   import MoveMoney from './MoveMoney.svelte';
+  import { WELLBEING_HIGH, isExhausted, wellbeingFactors, wellbeingTarget } from '$engine/wellbeing';
   import { seen, markSeen } from '$lib/seen';
   import { soundEnabled, setSoundEnabled, playTick } from '$lib/sound';
   import { untrack } from 'svelte';
@@ -25,7 +26,11 @@
   const compClass = $derived(comp >= params.comprometimentoRed ? 'bad' : comp >= params.comprometimentoYellow ? 'warn' : 'good');
   const compLabel = $derived(comp >= params.comprometimentoRed ? 'alto' : comp >= params.comprometimentoYellow ? 'atenção' : 'ok');
   const wealth = $derived(nw >= 20000000 ? 3 : nw >= 5000000 ? 2 : nw >= 1000000 ? 1 : 0);
-  const mood = $derived(isNegativado(s) || comp >= params.comprometimentoRed ? 'worried' : wealth >= 2 ? 'happy' : 'calm');
+  // The accessories follow the money; the face follows how the player is doing.
+  const mood = $derived(isNegativado(s) || comp >= params.comprometimentoRed || isExhausted(s) ? 'worried' : s.wellbeing >= WELLBEING_HIGH ? 'happy' : 'calm');
+  const factors = $derived(wellbeingFactors(s, params));
+  const wbGap = $derived(wellbeingTarget(s, params) - s.wellbeing);
+  const ghostWb = $derived(game.ghostNow()?.wellbeing ?? null);
   // Three sheets: child to 14, teen to 18, adult after (the game's own isAdult boundary).
   const age = $derived(s.ageMonths < 14 * 12 ? 'child' : s.ageMonths < 18 * 12 ? 'teen' : 'adult');
   const ghostNow = $derived(game.ghostNetWorthNow());
@@ -139,7 +144,8 @@
     <Stat id="income" label={ui('income')}>{formatBRL(income)}</Stat>
     <Stat id="committed" label={ui('committed')} valueClass={compClass}>{Math.round(comp * 100)}% <span class="small">({compLabel})</span></Stat>
     <Stat id="wellbeing" label={ui('wellbeing')}>
-      <meter min="0" max="100" low="30" high="70" optimum="80" value={s.wellbeing}>{s.wellbeing}</meter> {s.wellbeing}
+      <meter min="0" max="100" low="40" high="68" optimum="80" value={s.wellbeing} aria-label={ui('wellbeing')}>{s.wellbeing}</meter> {s.wellbeing}
+      {#if ghostWb !== null}<br /><span class="small muted">{t(ui('wbGhost'), { bemEstar: ghostWb })}</span>{/if}
     </Stat>
     {#if s.card.has}
       <Stat id="cardInfo" label={ui('cardInfo')} valueClass="small">
@@ -149,6 +155,12 @@
       </Stat>
     {/if}
   </div>
+
+  <p class="lastmonth small muted">
+    <strong>{ui('wbTitle')}</strong> ({wbGap > 0 ? ui('wbUp') : wbGap < 0 ? ui('wbDown') : ui('wbSteady')}):
+    {#each factors as f, i (f.id)}{i ? ' · ' : ''}<span class:good={f.delta > 0} class:bad={f.delta < 0}>{f.delta > 0 ? '+' : '−'}{Math.abs(f.delta)} {strings.app.wbFactors[f.id]}</span>{:else}{ui('wbNone')}{/each}
+    {#if isExhausted(s)}<br /><span class="bad">{ui('wbLow')}</span>{/if}
+  </p>
 
   {#if moveOpen}
     <MoveMoney onclose={() => (moveOpen = false)} />
@@ -161,7 +173,7 @@
       · <span>−{formatBRL(lm.costs)} {ui('lmCosts')}</span>
       {#if lm.committed > 0}· <span>−{formatBRL(lm.committed)} {ui('lmCommitted')}</span>{/if}
       {#if lm.saved > 0}· <span>{formatBRL(lm.saved)} {ui('lmSaved')}</span>{/if}
-      {#if lm.interestEarned > 0}· <span class="good">+{formatBRL(lm.interestEarned)} {ui('lmInterest')}</span>{/if}
+      {#if lm.interestEarned > 0}· <span class="good">+{formatBRL(lm.interestEarned)} {ui('lmInterest')}</span>{#if lm.interestOnInterest > 0}{' '}({t(ui('lmOnInterest'), { valor: lm.interestOnInterest })}){/if}{/if}
       {#if lm.interestPaid > 0}· <span class="bad">−{formatBRL(lm.interestPaid)} {ui('lmInterestPaid')}</span>{/if}
       {#if lm.betsLost > 0}· <span class="bad">−{formatBRL(lm.betsLost)} {ui('lmBets')}</span>{/if}
     </p>
@@ -266,7 +278,7 @@
     margin-bottom: 12px;
   }
   .lastmonth {
-    margin: -4px 0 12px;
+    margin: 0 0 12px;
     line-height: 1.6;
   }
   .guide {

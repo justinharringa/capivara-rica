@@ -9,7 +9,7 @@ operacional do que o código implementa hoje e do que falta.
 1. Uma vida contínua com três entradas: 10, 14 e 18 anos. Começar antes dá mais tempo ao juro.
 2. Loop mensal: todo mês acontece; o jogo só para quando há decisão nova (~60 paradas por partida).
 3. Tom: engraçado, com gíria, narrador (a Capivara) que zomba da oferta, não do jogador.
-4. Fim: patrimônio aos 30 em reais de hoje + fantasma (a Capivara) que rejoga a mesma vida
+4. Fim: patrimônio aos 30 em reais de hoje, ao lado do bem-estar médio da vida (2026-12-31) + fantasma (a Capivara) que rejoga a mesma vida
    com a mesma sorte.
 5. V1: cartão (rotativo, mínimo, fatura parcelada, teto de 100%), parcelamento, investimentos
    (poupança/Tesouro Selic/CDB com palpite-antes-de-revelar), carreira (SISU, EAD, técnico, cursinho).
@@ -28,7 +28,7 @@ operacional do que o código implementa hoje e do que falta.
   CDB a 100% do CDI, IR regressivo no resgate, cofrinho a 0%.
 - Macro anual: IPCA e Selic real sorteados com reversão à média; índice de preços deflaciona
   o placar; índice de salários reajusta mesada e salários.
-- 39 eventos (`src/engine/events.ts`); textos em `content/pt-BR/events.json`.
+- 42 eventos (`src/engine/events.ts`); textos em `content/pt-BR/events.json`.
 - Interface mobile-first em Svelte 5, PWA offline, salvamento local, gráfico você × Capivara.
 - Cinco capítulos (infância 10-13, ensino médio 14-17, primeiro emprego 18-21, vida adulta
   22-25, rumo aos 30). Cada fronteira abre um cartão de capítulo com o patrimônio no começo e
@@ -59,6 +59,19 @@ operacional do que o código implementa hoje e do que falta.
   custaram, recontadas com a escolha da Capivara naquele único momento e o resto da vida igual
   (`src/engine/review.ts`, a partir do log de ações que o save guarda desde a v3); cartão PNG para
   compartilhar.
+- Bem-estar com consequência (2026-12-31, `src/engine/wellbeing.ts`; retorno de um jogador: "a
+  capivara só pensa em dinheiro"). O nível caminha todo mês para um alvo que soma o que a vida tem
+  agora: turma toda semana, apoio, reserva de 3 meses, dividir a casa, estilo de vida; contra,
+  parcelas pesadas, conta no vermelho, nome sujo, trabalhar e estudar, guardar 80% ou mais, bicos.
+  Compra é pico que passa; hábito muda a base. Abaixo de 40 o estudo anda na metade da velocidade,
+  não há promoção e, depois de 3 meses, o jogo para e conversa (`esgotamento`, saída gratuita).
+  A tela mostra cada fator, o bem-estar da Capivara ao lado, e o rosto dela segue o bem-estar
+  (os acessórios seguem o patrimônio). O fim mostra os dois placares lado a lado, sem somá-los:
+  não existe taxa de câmbio honesta entre eles.
+- Juro composto visível (2026-12-31): "As duas capivaras" (mesmo depósito, dez anos de diferença),
+  gráfico que separa depósitos, juros e juros sobre juros na primeira aplicação e no fim, horizonte
+  de 40, 50 e 60 anos com taxa real limitada à de longo prazo (`realRateLongRun`), e marcos no
+  diário quando os juros do mês pagam um lanche, o celular, uma cesta básica.
 - Toda ação do jogador (escolha, ordem mensal, política do cartão, depósito, resgate) fica no
   `actions` do save, o que torna uma vida reproduzível a partir da semente.
 

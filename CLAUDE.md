@@ -13,6 +13,9 @@ number is in `docs/research/`.
   the `content coverage` test enforces it. Choice tags `capivara` / `capivara2` tell the ghost what to pick.
 - No accounts, analytics, ads, purchases, loot boxes or chat. The audience includes children
   under 12; the legal strategy is to collect nothing (see `docs/PRIVACY.md`).
+- Wellbeing is the second result, never merged into the money score. Anything that changes it lasts
+  (a factor in `src/engine/wellbeing.ts`) or fades (`bumpWellbeing`); text about exhaustion is kind
+  and never mocks the player.
 - Credit must never read as a power-up. Costs are shown in reais, with the 100% legal cap modelled.
 - The UI store (`src/lib/game.svelte.ts`) clones the engine object after each mutation. Always
   clone the object the engine just mutated, never `this.state`.

@@ -7,4 +7,5 @@ export * from './card';
 export * from './career';
 export * from './events';
 export * from './sim';
+export * from './wellbeing';
 export * from './policies';

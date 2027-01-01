@@ -33,6 +33,11 @@
 - [x] Som opcional (desligado por padrão, sintetizado, sem arquivo), animação do "tique" mensal (respeita `prefers-reduced-motion`)
 - [x] Acessibilidade WCAG 2.2 AA auditada (axe em toda tela, claro e escuro, `npm run a11y`) e Lighthouse CI com pisos de nota (`lighthouserc.cjs`), os dois no `CI gate`; a parte manual (ordem de foco, leitor de tela) entra no teste com jogadores
 
+## v0.4: vida além do dinheiro (2026-12-31)
+- [x] Bem-estar com causas visíveis e consequências; a Capivara também cuida da vida dela; dois placares no fim
+- [x] Juro composto: duas capivaras, gráfico de juros sobre juros, horizonte até os 60, marcos no diário
+- [ ] Conferir com o primeiro jogador se a Capivara parou de "só pensar em dinheiro"
+
 ## v1.0: lançamento
 - [x] Domínio, Cloudflare Workers static assets (`wrangler.jsonc` + Terraform em `infrastructure/terraform/cloudflare/`), política de privacidade publicada
 - [x] Endereço de contato `contato@capivararica.com.br` (Cloudflare Email Routing, Terraform) nos rodapés, na privacidade, em SECURITY e no código de conduta

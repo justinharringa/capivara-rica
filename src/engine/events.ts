@@ -27,6 +27,8 @@ import {
   atChapterBoundary,
 } from './sim';
 import { chapterOf, CHAPTERS } from './state';
+import { HABIT, LOW_MONTHS_TO_STOP, averageWellbeing, isExhausted } from './wellbeing';
+import { annualToMonthly, futureValueOfSeries } from './money';
 
 export interface EventContext {
   s: GameState;
@@ -171,6 +173,7 @@ export const EVENTS: EventDef[] = [
         delta: agora - inicio,
         juros: s.stats.interestEarned - s.chapterStart.interestEarned,
         jurosPagos: s.stats.interestPaid - s.chapterStart.interestPaid,
+        bemEstar: averageWellbeing(s.history, s.chapterStart.ageMonths),
       };
     },
     choices: [{ id: 'continuar', tags: ['capivara'], apply: ({ s }) => startChapter(s) }],
@@ -249,7 +252,16 @@ export const EVENTS: EventDef[] = [
     eligible: ({ s }) => !isAdult(s) && s.month > 0 && s.ageMonths % 12 === 0,
     vars: ({ s, p }) => ({ valor: priced(s, p.giftBirthdayUnit * randomInt(s.rng, 'misc', 1, 2)), idade: ageYears(s) }),
     choices: [
-      { id: 'guardar', tags: ['capivara'], apply: ({ s }, v) => saveInto(s, Number(v.valor)) },
+      {
+        // The Capivara celebrates too: a birthday is not only a deposit.
+        id: 'metade',
+        tags: ['capivara'],
+        apply: ({ s }, v) => {
+          saveInto(s, Math.round(Number(v.valor) / 2));
+          bumpWellbeing(s, 3);
+        },
+      },
+      { id: 'guardar', apply: ({ s }, v) => saveInto(s, Number(v.valor)) },
       {
         id: 'gastar',
         apply: ({ s }) => {
@@ -638,7 +650,16 @@ export const EVENTS: EventDef[] = [
     eligible: ({ s }) => !!s.career.study && s.career.job !== 'nenhum',
     monthlyProb: () => 0.02,
     choices: [
-      { id: 'continuar', tags: ['capivara'], apply: ({ s }) => bumpWellbeing(s, -5) },
+      {
+        // Fewer classes a term: the degree comes later, and so does the collapse.
+        id: 'menos',
+        tags: ['capivara'],
+        apply: ({ s }) => {
+          if (s.career.study) s.career.study.remaining += 6;
+          bumpWellbeing(s, 4);
+        },
+      },
+      { id: 'continuar', apply: ({ s }) => bumpWellbeing(s, -5) },
       {
         id: 'trancar',
         apply: ({ s }) => {
@@ -678,7 +699,7 @@ export const EVENTS: EventDef[] = [
   {
     id: 'promocao',
     kind: 'random',
-    eligible: ({ s }) => isAdult(s) && s.career.job !== 'nenhum' && s.career.job !== 'ifood' && s.career.monthsInJob >= 12,
+    eligible: ({ s }) => isAdult(s) && s.career.job !== 'nenhum' && s.career.job !== 'ifood' && s.career.monthsInJob >= 12 && !isExhausted(s),
     monthlyProb: () => 0.012,
     vars: ({ s, p }) => ({ novo: Math.round(s.career.salary * 1.08), bonus: priced(s, p.promotionBonus) }),
     choices: [
@@ -900,6 +921,106 @@ export const EVENTS: EventDef[] = [
           log(s, 'bad', 'negativado');
         },
       },
+    ],
+  },
+  // ---------------------------------------------------------------- wellbeing and time
+  {
+    // Three months running on empty. Every way out is free or close to it, and asking for help
+    // is what the Capivara does.
+    id: 'esgotamento',
+    kind: 'conditional',
+    eligible: ({ s }) => (s.flags.mesesExausto ?? 0) >= LOW_MONTHS_TO_STOP && (!s.flags.esgotamentoMonth || s.month - s.flags.esgotamentoMonth >= 24),
+    vars: ({ s, p }) => ({ custo: s.career.job === 'ifood' ? Math.round(monthlyIncome(s, p) * p.restUnpaidMonthShare) : 0 }),
+    choices: [
+      {
+        id: 'ajuda',
+        tags: ['capivara'],
+        apply: ({ s }) => {
+          s.flags.esgotamentoMonth = s.month;
+          s.flags.apoioAte = s.month + 12;
+          bumpWellbeing(s, 8);
+        },
+      },
+      {
+        id: 'descansar',
+        apply: ({ s }, v) => {
+          s.flags.esgotamentoMonth = s.month;
+          s.cash -= Number(v.custo);
+          bumpWellbeing(s, 15);
+        },
+      },
+      {
+        id: 'seguir',
+        apply: ({ s }) => {
+          s.flags.esgotamentoMonth = s.month;
+          bumpWellbeing(s, -6);
+        },
+      },
+    ],
+  },
+  {
+    // Once a chapter: a habit moves wellbeing for years, a purchase for a few months.
+    id: 'tempo_livre',
+    kind: 'scheduled',
+    yearly: true,
+    eligible: ({ s }) => [11, 15, 19, 23, 27].includes(ageYears(s)) && s.ageMonths % 12 >= 3,
+    vars: ({ s, p }) => ({ preco: priced(s, p.bfPriceTenis), bico: priced(s, p.bicoWeekPay) }),
+    choices: [
+      {
+        id: 'turma',
+        tags: ['capivara'],
+        apply: ({ s }) => {
+          s.flags.habito = HABIT.turma;
+          bumpWellbeing(s, 2);
+        },
+      },
+      {
+        id: 'comprar',
+        tags: ['comprar'],
+        available: (c, v) => spendable(c.s, c.p) >= Number(v.preco),
+        apply: ({ s, p }, v) => {
+          s.flags.habito = HABIT.nenhum;
+          trySpend(s, p, Number(v.preco));
+          bumpWellbeing(s, 6);
+        },
+      },
+      {
+        // One paid week now; the weekends stay taken until the question comes back.
+        id: 'bico',
+        available: ({ s }) => isAdult(s) && s.career.job !== 'nenhum',
+        apply: ({ s }, v) => {
+          s.flags.habito = HABIT.bico;
+          s.cash += Number(v.bico);
+        },
+      },
+      {
+        id: 'nada',
+        tags: ['nada'],
+        apply: ({ s }) => {
+          s.flags.habito = HABIT.nenhum;
+        },
+      },
+    ],
+  },
+  {
+    // Same deposits, ten years apart. The answer changes nothing in the life; the outcome card
+    // shows the two balances (ui/Outcome.svelte).
+    id: 'duas_capivaras',
+    kind: 'scheduled',
+    once: true,
+    eligible: ({ s }) => at(s, 12, 4) && s.month >= 4,
+    vars: ({ p }) => {
+      const r = annualToMonthly(p.realRateLongRun);
+      const mensal = p.snowballMonthly;
+      const aos = (inicio: number) => Math.round(futureValueOfSeries(mensal, r, 120) * Math.pow(1 + r, (60 - inicio - 10) * 12));
+      const cedo = aos(15);
+      const tarde = aos(25);
+      return { mensal, depositado: mensal * 120, cedo, tarde, diferenca: cedo - tarde, taxa: Math.round(p.realRateLongRun * 100) };
+    },
+    choices: [
+      { id: 'igual', apply: () => {} },
+      { id: 'pouco', apply: () => {} },
+      { id: 'muito', tags: ['capivara'], apply: () => {} },
     ],
   },
   {
@@ -1130,6 +1251,7 @@ export const EVENTS: EventDef[] = [
       renda: monthlyIncome(s, p),
       comprometido: Math.round(comprometimento(s, p) * 100),
       guardando: Math.round(s.standing.savePct * 100),
+      bemEstar: Math.round(s.wellbeing),
     }),
     choices: [{ id: 'ok', tags: ['capivara'], apply: () => {} }],
   },

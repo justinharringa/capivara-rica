@@ -13,7 +13,7 @@ import { netWorth, rebuildStop } from './sim';
  * rename what was renamed, and never throw on a save it recognises. Steps get the live params
  * so they can recompute derived data (a pending stop's vars) under the new rules.
  */
-export const CURRENT_SAVE_VERSION = 3;
+export const CURRENT_SAVE_VERSION = 4;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Loose = Record<string, any>;
@@ -58,6 +58,18 @@ const MIGRATIONS: Record<number, (s: Loose, p: Params) => Loose> = {
         const [, eventId, choiceId] = e.key.split(':');
         return { kind: 'choice', month: e.month, eventId, choiceId };
       });
+    return s;
+  },
+  // v3 -> v4 (2026-12-31): interest on interest, counted from the update onwards. Wellbeing now
+  // follows the habits kept in flags, which need no default. The stops whose texts gained vars
+  // are rebuilt; the others keep the vars they were drawn with.
+  3: (s, p) => {
+    s.version = 4;
+    s.stats.interestOnInterest ??= 0;
+    if (s.lastMonth) s.lastMonth.interestOnInterest ??= 0;
+    s.flags.migratedAtMonth = s.month;
+    const pending = String(s.pending?.eventId ?? '');
+    if (pending === 'capitulo' || pending === 'revisao_anual') s.pending = rebuildStop(s as GameState, p, pending);
     return s;
   },
 };

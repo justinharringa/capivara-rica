@@ -856,6 +856,30 @@
       "source": "docs/DESIGN.md",
       "status": "secondary",
       "note": "Design knob: chance per year that a CLT job ends without just cause. CAGED turnover is far higher; the game keeps it rare so a layoff is an event, not noise"
+    },
+    "realRateLongRun": {
+      "value": 0.05,
+      "unit": "rate/year",
+      "asOf": "2025-12",
+      "source": "https://www.infomoney.com.br/economia/taxa-juro-neutra-brasil-kanczuk-asa-selic-2026/",
+      "status": "secondary",
+      "note": "Rate above inflation for projections of 10 years or more. InfoMoney (16/12/2025) reports the Banco Central's neutral real rate estimate as 5%; the cited economist argues for 8%. The December 2026 RPM was opened but the figure was not found in the text that rendered. Before income tax."
+    },
+    "snowballMonthly": {
+      "value": 10000,
+      "unit": "centavos/month",
+      "asOf": "2026-12",
+      "source": "docs/DESIGN.md",
+      "status": "secondary",
+      "note": "Design knob: the round monthly deposit in the 'duas capivaras' example (same as the mesada). An illustration, not a claim about what people save"
+    },
+    "restUnpaidMonthShare": {
+      "value": 0.5,
+      "unit": "share of a month's income",
+      "asOf": "2026-06",
+      "source": "https://nossodireito.com/auxilio-doenca/auxilio-doenca-quem-paga-primeiros-15-dias",
+      "status": "secondary",
+      "note": "Two weeks of rest (15 of 30 days) cost a gig worker half the month. For a CLT worker or apprentice the employer pays the first 15 days of sick leave in full (Lei 8.213/1991 art. 60 par. 3, as cited on the page dated 03/06/2026), so the game charges them nothing"
     }
   }
 }

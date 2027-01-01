@@ -1,8 +1,8 @@
 {
   "capitulo": {
     "title": "Capítulo {capitulo} de {total}: {titulo}",
-    "body": "Fim de {anterior}. Você chegou aos {idade} anos com {patrimonio}; no começo do capítulo tinha {inicio}. Nesse tempo seus investimentos renderam {juros} e você pagou {jurosPagos} de juros.",
-    "capi": "Capítulo novo, mesma regra: o juro trabalha pra quem tem saldo e contra quem tem dívida.",
+    "body": "Fim de {anterior}. Você chegou aos {idade} anos com {patrimonio}; no começo do capítulo tinha {inicio}. Nesse tempo seus investimentos renderam {juros} e você pagou {jurosPagos} de juros. Seu bem-estar ficou em {bemEstar} de 100, na média.",
+    "capi": "Capítulo novo, mesmas regras: o juro trabalha pra quem tem saldo, e a vida não espera o saldo ficar pronto.",
     "choices": {
       "continuar": {
         "label": "Começar o capítulo",
@@ -13,7 +13,7 @@
   "presente_vovo": {
     "title": "Vovó mandou um presente",
     "body": "Sua avó te deu {valor} de aniversário. A Capivara olha pra você sem dizer nada.",
-    "capi": "Dinheiro guardado não some. Dinheiro gasto, sim. Só isso.",
+    "capi": "Guardar também é gostar de você, só que do você do futuro. Não esquece de ligar pra vovó.",
     "choices": {
       "guardar": {
         "label": "Guardar no cofrinho",
@@ -58,15 +58,19 @@
   "aniversario": {
     "title": "Aniversário de {idade} anos",
     "body": "Entre tios e padrinhos, você juntou {valor} de presente.",
-    "capi": "Feliz aniversário. Olha o cofrinho.",
+    "capi": "Feliz aniversário! Eu como o bolo e guardo metade do presente. Dá pra fazer os dois.",
     "choices": {
+      "metade": {
+        "label": "Metade festa, metade guardada",
+        "detail": "Comemora e ainda rende"
+      },
       "guardar": {
-        "label": "Guardar",
+        "label": "Guardar tudo",
         "detail": "Vai pra onde você já guarda"
       },
       "gastar": {
-        "label": "Comemorar",
-        "detail": "Você merece. Diz o bolo."
+        "label": "Gastar tudo na festa",
+        "detail": "O bolo é enorme. O bolo acaba."
       }
     }
   },
@@ -266,7 +270,7 @@
   "vaga": {
     "title": "Apareceu uma vaga",
     "body": "Um conhecido indicou você: atendente com carteira assinada a {clt} bruto, ou entregador de app, uns {ifood} bruto sem direitos.",
-    "capi": "Sem renda não tem juro composto. Tem só juro.",
+    "capi": "Procurar vaga cansa. Respira, escolhe a que cabe na sua vida, e a gente volta a fazer conta depois.",
     "choices": {
       "nivel": {
         "label": "Vaga de {cargo}",
@@ -365,8 +369,12 @@
   "cansaco": {
     "title": "Trabalhar e estudar",
     "body": "Você dorme cinco horas. A matrícula do semestre venceu e a vontade de trancar é grande.",
-    "capi": "Trancar é desistir no meio da parcela. Você já pagou a parte cara.",
+    "capi": "Diploma vale muito. Você vale mais. Dá pra ir mais devagar sem parar.",
     "choices": {
+      "menos": {
+        "label": "Pegar menos matérias",
+        "detail": "Forma 6 meses depois, dormindo melhor"
+      },
       "continuar": {
         "label": "Continuar",
         "detail": "Mais um semestre de olheira"
@@ -395,7 +403,7 @@
   "promocao": {
     "title": "Promoção",
     "body": "Seu salário sobe para {novo}. O pessoal quer comemorar e a conta dá {bonus}.",
-    "capi": "Aumento é o momento em que a maioria aumenta os gastos. Os outros aumentam a poupança.",
+    "capi": "Você merece comemorar. Só não deixa a comemoração virar gasto fixo.",
     "choices": {
       "comemorar": {
         "label": "Comemorar",
@@ -516,7 +524,7 @@
   "primeira_aplicacao": {
     "title": "Primeira aplicação",
     "body": "Você começou a guardar {mensal} por mês em {onde}. Antes de ver o número: quanto você acha que isso vira em 10 anos?",
-    "capi": "Em 10 anos você vai ter depositado {depositado}. O resto é juro trabalhando enquanto você dorme.",
+    "capi": "No começo quase tudo é o que você guardou. Aí o juro começa a render juro, e a bola de neve anda sozinha. Enquanto isso, vai viver.",
     "choices": {
       "ver": {
         "label": "Ver o resultado",
@@ -614,7 +622,7 @@
   "viagem": {
     "title": "Viagem com a galera",
     "body": "Passagem e quatro noites: {preco}. Dá pra parcelar em 10x de {parcela} no cartão.",
-    "capi": "Viagem parcelada é lembrança boa paga com dinheiro de meses que ainda não chegaram.",
+    "capi": "Lembrança boa rende a vida toda. Melhor ainda sem dez meses de fatura atrás dela.",
     "choices": {
       "avista": {
         "label": "Pagar à vista",
@@ -647,12 +655,83 @@
   },
   "revisao_anual": {
     "title": "{idade} anos: revisão",
-    "body": "Renda de {renda} por mês, {comprometido}% já comprometidos com parcelas, guardando {guardando}% do que sobra.",
-    "capi": "Uma vez por ano, olha os números. É o mínimo que o banco faz com você.",
+    "body": "Renda de {renda} por mês, {comprometido}% já comprometidos com parcelas, guardando {guardando}% do que sobra. Bem-estar: {bemEstar} de 100.",
+    "capi": "Uma vez por ano eu olho os números. E pergunto: você tá dormindo bem? Vendo seus amigos? Isso também é balanço.",
     "choices": {
       "ok": {
         "label": "Continuar",
         "detail": "Ajuste as ordens mensais quando quiser"
+      }
+    }
+  },
+  "esgotamento": {
+    "title": "Sem bateria",
+    "body": "Faz uns meses que tudo cansa e pouca coisa tem graça. Isso acontece com muita gente, e não é preguiça.",
+    "capi": "Eu passo metade do dia na água sem fazer nada. Não é luxo, é como eu funciono. Fala com alguém, tá? Eu espero.",
+    "choices": {
+      "ajuda": {
+        "label": "Pedir ajuda",
+        "detail": "Conversar com alguém de confiança e ir ao posto de saúde, que é de graça",
+        "result": "Falar ajudou. O apoio continua pesando a favor do seu bem-estar pelos próximos 12 meses."
+      },
+      "descansar": {
+        "label": "Parar duas semanas",
+        "detail": "Renda que deixa de entrar: {custo}",
+        "result": "Você descansou e melhorou na hora. Agora vale olhar o que estava cansando."
+      },
+      "seguir": {
+        "label": "Aguentar mais um pouco",
+        "detail": "Nada muda, e é esse o problema",
+        "result": "Nada mudou por fora. Com o bem-estar abaixo de 40, o estudo anda na metade da velocidade e promoção não vem."
+      }
+    }
+  },
+  "tempo_livre": {
+    "title": "Seu tempo livre",
+    "body": "Sobram umas horas na semana. O que você faz com elas?",
+    "capi": "Capivara nenhuma vive sozinha. A melhor parte do meu dia é de graça: água, sol e a turma.",
+    "choices": {
+      "turma": {
+        "label": "Ver a turma toda semana",
+        "detail": "Praça, bola, conversa. De graça",
+        "result": "Virou hábito. Puxa seu bem-estar pra cima todo mês, sem gastar nada."
+      },
+      "comprar": {
+        "label": "Comprar um tênis novo",
+        "detail": "{preco} hoje",
+        "result": "A alegria subiu na hora e vai passando mês a mês. Compra é pico; hábito é base."
+      },
+      "bico": {
+        "label": "Pegar bicos no fim de semana",
+        "detail": "{bico} agora, e menos descanso por um bom tempo",
+        "result": "Entrou dinheiro. Sem folga, seu bem-estar vai cair aos poucos."
+      },
+      "nada": {
+        "label": "Deixar rolar",
+        "detail": "O celular decide",
+        "result": "As horas passaram. Ninguém lembra direito como."
+      }
+    }
+  },
+  "duas_capivaras": {
+    "title": "As duas capivaras",
+    "body": "Lia guardou {mensal} por mês dos 15 aos 25 anos e parou. Téo guardou os mesmos {mensal} por mês dos 25 aos 35 e parou. Os dois deixaram o dinheiro rendendo {taxa}% ao ano acima da inflação. Aos 60, quem tem mais?",
+    "capi": "Os dois tiraram do bolso exatamente {depositado}. Pensa antes de responder.",
+    "choices": {
+      "igual": {
+        "label": "Os dois têm o mesmo",
+        "detail": "Guardaram a mesma quantia",
+        "result": "Não empatou. Lia tem {cedo} e Téo tem {tarde}. Mesmo depósito, dez anos de diferença: {diferenca} a mais pra quem começou antes."
+      },
+      "pouco": {
+        "label": "Lia, mas por pouco",
+        "detail": "Dez anos não mudam tanto",
+        "result": "É a Lia, e não é por pouco. Lia tem {cedo} e Téo tem {tarde}. Mesmo depósito, dez anos de diferença: {diferenca} a mais pra quem começou antes."
+      },
+      "muito": {
+        "label": "Lia, com folga",
+        "detail": "Dez anos a mais de juro sobre juro",
+        "result": "Isso! Lia tem {cedo} e Téo tem {tarde}. Mesmo depósito, dez anos de diferença: {diferenca} a mais pra quem começou antes."
       }
     }
   }

@@ -6,7 +6,7 @@ export interface EventText {
   title: string;
   body: string;
   capi: string;
-  choices: Record<string, { label: string; detail?: string }>;
+  choices: Record<string, { label: string; detail?: string; result?: string }>;
 }
 
 export const events = eventsJson as Record<string, EventText>;
@@ -18,13 +18,14 @@ export const strings = stringsJson as unknown as {
     lifestyles: Dict;
     chapters: Dict;
     bfItems: Dict;
+    wbFactors: Dict;
   };
   log: Dict;
   help: Dict;
 };
 
 /** Vars that are plain numbers, not centavos. Everything else numeric is money. */
-const NON_MONEY = new Set(['idade', 'chance', 'meses', 'anos', 'comprometido', 'guardando', 'minimo', 'start', 'capitulo', 'total', 'aliquota', 'premio']);
+const NON_MONEY = new Set(['idade', 'chance', 'meses', 'anos', 'comprometido', 'guardando', 'minimo', 'start', 'capitulo', 'total', 'aliquota', 'premio', 'bemEstar', 'taxa']);
 
 /** String vars that are keys into a strings.app table rather than literal text. */
 const STRING_TABLES: Record<string, Dict> = {
