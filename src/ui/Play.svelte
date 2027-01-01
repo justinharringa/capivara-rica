@@ -2,7 +2,7 @@
   import { game, params } from '$lib/game.svelte';
   import { ui, strings, events, t } from '$lib/content';
   import { formatBRL } from '$engine/money';
-  import { netWorth, monthlyIncome, comprometimento, debtTotal, canTreat, treatCost, treatMood } from '$engine/sim';
+  import { netWorth, monthlyIncome, comprometimento, debtTotal, canTreat, treatCost, treatMood, treatsThisMonth, TREATS_A_MONTH } from '$engine/sim';
   import { savedTotal } from '$engine/investments';
   import { capRoom } from '$engine/card';
   import { isNegativado, chapterOf, CHAPTERS } from '$engine/state';
@@ -12,7 +12,7 @@
   import Outcome from './Outcome.svelte';
   import Stat from './Stat.svelte';
   import MoveMoney from './MoveMoney.svelte';
-  import { WELLBEING_HIGH, isExhausted, wellbeingFactors, wellbeingTarget } from '$engine/wellbeing';
+  import { WELLBEING_HIGH, WELLBEING_LOW, isExhausted, wellbeingFactors, wellbeingTarget } from '$engine/wellbeing';
   import { seen, markSeen } from '$lib/seen';
   import { soundEnabled, setSoundEnabled, playTick } from '$lib/sound';
   import { untrack } from 'svelte';
@@ -27,7 +27,7 @@
   const compLabel = $derived(comp >= params.comprometimentoRed ? 'alto' : comp >= params.comprometimentoYellow ? 'atenção' : 'ok');
   const wealth = $derived(nw >= 20000000 ? 3 : nw >= 5000000 ? 2 : nw >= 1000000 ? 1 : 0);
   // The accessories follow the money; the face follows how the player is doing.
-  const mood = $derived(isNegativado(s) || comp >= params.comprometimentoRed || isExhausted(s) ? 'worried' : s.wellbeing >= WELLBEING_HIGH ? 'happy' : 'calm');
+  const mood = $derived(isNegativado(s) || comp >= params.comprometimentoRed || isExhausted(s) || s.flags.coxinhaDor ? 'worried' : s.wellbeing >= WELLBEING_HIGH ? 'happy' : 'calm');
   const factors = $derived(wellbeingFactors(s, params));
   const wbGap = $derived(wellbeingTarget(s, params) - s.wellbeing);
   const ghostWb = $derived(game.ghostNow()?.wellbeing ?? null);
@@ -40,16 +40,26 @@
   const lm = $derived(s.lastMonth);
   let moveOpen = $state(false);
   const treat = $derived(canTreat(s, params));
-  // What the last coxinha did, shown only in the month it was eaten.
+  // What the last coxinha did, shown only in the month it was eaten; then what the next one will do.
   let treatLift = $state<number | null>(null);
   const treatNote = $derived.by(() => {
-    if (treat === 'dinheiro') return 'coxinhaSemDinheiro';
-    if (treat === 'mes') return treatLift === null ? 'coxinhaMes' : treatLift > 0 ? 'coxinhaBoa' : 'coxinhaRotina';
-    return { novidade: 'coxinhaVai', cedo: 'coxinhaCedo', sempre: 'coxinhaSempre' }[treatMood(s)];
+    if (treat === 'mes') return ui('coxinhaDor');
+    const eaten = treatsThisMonth(s);
+    const notes: string[] = [];
+    if (treat === 'ok' && eaten === TREATS_A_MONTH - 1) return ui('coxinhaAviso');
+    if (eaten && treatLift !== null) notes.push(treatLift > 0 ? 'coxinhaBoa' : 'coxinhaRotina');
+    if (treat === 'dinheiro') notes.push('coxinhaSemDinheiro');
+    else if (!notes.length) notes.push({ novidade: 'coxinhaVai', cedo: 'coxinhaCedo', sempre: 'coxinhaSempre' }[treatMood(s)]);
+    return notes.map((n) => ui(n)).join(' ');
   });
   const treatOff = $derived(treat !== 'ok' || game.busy);
-  function eat() {
-    if (!treatOff) treatLift = game.eatCoxinha();
+  // One press, one coxinha: a double tap or a held key must not run past the warning unread.
+  const TREAT_PAUSE_MS = 800;
+  let lastTreat = -Infinity;
+  function eat(e: MouseEvent) {
+    if (treatOff || e.timeStamp - lastTreat < TREAT_PAUSE_MS) return;
+    lastTreat = e.timeStamp;
+    treatLift = game.eatCoxinha();
   }
   // One-time guide on the first Play screen of this device; dismissed with one tap.
   let showGuide = $state(!seen('guide'));
@@ -110,14 +120,14 @@
   <p class="lastmonth small muted">
     <strong>{ui('wbTitle')}</strong> ({wbGap > 0 ? ui('wbUp') : wbGap < 0 ? ui('wbDown') : ui('wbSteady')}):
     {#each factors as f, i (f.id)}{i ? ' · ' : ''}<span class:good={f.delta > 0} class:bad={f.delta < 0}>{f.delta > 0 ? '+' : '−'}{Math.abs(f.delta)} {strings.app.wbFactors[f.id]}</span>{:else}{ui('wbNone')}{/each}
-    {#if isExhausted(s)}<br /><span class="bad">{ui('wbLow')}</span>{/if}
+    {#if s.wellbeing + (s.flags.coxinhaDor ?? 0) < WELLBEING_LOW}<br /><span class="bad">{ui('wbLow')}</span>{/if}
   </p>
 {/snippet}
 
 {#snippet treatAction()}
   <!-- aria-disabled, not disabled: the button turns itself off and must keep the keyboard focus. -->
-  <button type="button" aria-disabled={treatOff} onclick={eat}>{t(ui('coxinhaComer'), { valor: treatCost(s, params) })}</button>
-  <span class="small muted" role="status">{ui(treatNote)}</span>
+  <button type="button" aria-disabled={treatOff} onclick={eat} onkeydown={(e) => e.repeat && e.key === 'Enter' && e.preventDefault()}>{t(ui('coxinhaComer'), { valor: treatCost(s, params) })}</button>
+  <span class="small muted" role="status">{treatNote}</span>
 {/snippet}
 
 <div class="container">
