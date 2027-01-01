@@ -744,7 +744,7 @@ export function depositSavings(s: GameState, amount: Centavos, record = false): 
 
 /** A one-off coxinha lifts only when it is a novelty: this many months after the last one. */
 export const TREAT_NOVELTY_MONTHS = 3;
-const TREAT_LIFT = 2;
+export const TREAT_LIFT = 2;
 
 export const treatCost = (s: GameState, p: Params): Centavos => priced(s, p.lanchePrice);
 
@@ -754,21 +754,27 @@ export function canTreat(s: GameState, p: Params): 'ok' | 'mes' | 'dinheiro' {
   return s.cash >= treatCost(s, p) ? 'ok' : 'dinheiro';
 }
 
+/** Whether one now would lift: not for someone who already has it every day or week, nor too soon. */
+export function treatMood(s: GameState): 'novidade' | 'sempre' | 'cedo' {
+  if (hasFridayTreat(s) || (!isAdult(s) && s.standing.lanche === 'compra')) return 'sempre';
+  const last = s.flags.coxinhaMonth;
+  return last !== undefined && s.month - last < TREAT_NOVELTY_MONTHS ? 'cedo' : 'novidade';
+}
+
 /**
- * A coxinha because the player felt like one. The lift fades like any purchase (the level drifts
- * back a point a month), so at one every three months it can never hold the level up. Returns the
- * lift, or null when it did not happen.
+ * A coxinha because the player felt like one. Its lift wears off on top of the usual drift
+ * (`coxinhaSobra`, in driftWellbeing), so it cannot keep another boost alive: small and cheap, it
+ * must not do the work of a habit. Returns the lift, or null when it did not happen.
  */
 export function eatCoxinha(s: GameState, p: Params, record = false): number | null {
   if (s.ended || canTreat(s, p) !== 'ok') return null;
   if (record) s.actions.push({ kind: 'coxinha', month: s.month });
   const valor = treatCost(s, p);
-  const last = s.flags.coxinhaMonth;
-  const daily = !isAdult(s) && s.standing.lanche === 'compra';
-  const lift = !daily && (last === undefined || s.month - last >= TREAT_NOVELTY_MONTHS) ? TREAT_LIFT : 0;
+  const lift = treatMood(s) === 'novidade' ? TREAT_LIFT : 0;
   s.cash -= valor;
   s.flags.coxinhaMonth = s.month;
   bumpWellbeing(s, lift);
+  if (lift > 0) s.flags.coxinhaSobra = lift;
   log(s, 'info', lift > 0 ? 'coxinha' : 'coxinha_rotina', { valor });
   return lift;
 }

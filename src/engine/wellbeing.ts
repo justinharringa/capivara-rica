@@ -76,6 +76,12 @@ export function driftWellbeing(s: GameState, p: Params): void {
   const gap = wellbeingTarget(s, p) - s.wellbeing;
   const step = Math.abs(gap) > 12 ? 2 : 1;
   s.wellbeing = clamp(s.wellbeing + Math.sign(gap) * Math.min(step, Math.abs(gap)), 0, 100);
+  // What is left of a one-off coxinha goes a point a month, on top of the drift.
+  if (s.flags.coxinhaSobra) {
+    const above = s.wellbeing > wellbeingTarget(s, p);
+    if (above) s.wellbeing -= 1;
+    s.flags.coxinhaSobra = above ? s.flags.coxinhaSobra - 1 : 0;
+  }
   s.flags.mesesExausto = isExhausted(s) ? (s.flags.mesesExausto ?? 0) + 1 : 0;
   if (s.flags.mesesExausto === 1 && s.career.study) log(s, 'bad', 'estudo_lento');
 }

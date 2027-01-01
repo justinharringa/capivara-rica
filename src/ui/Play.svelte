@@ -2,7 +2,7 @@
   import { game, params } from '$lib/game.svelte';
   import { ui, strings, events, t } from '$lib/content';
   import { formatBRL } from '$engine/money';
-  import { netWorth, monthlyIncome, comprometimento, debtTotal, canTreat, treatCost } from '$engine/sim';
+  import { netWorth, monthlyIncome, comprometimento, debtTotal, canTreat, treatCost, treatMood } from '$engine/sim';
   import { savedTotal } from '$engine/investments';
   import { capRoom } from '$engine/card';
   import { isNegativado, chapterOf, CHAPTERS } from '$engine/state';
@@ -42,9 +42,14 @@
   const treat = $derived(canTreat(s, params));
   // What the last coxinha did, shown only in the month it was eaten.
   let treatLift = $state<number | null>(null);
-  const treatNote = $derived(treat === 'mes' ? ui(treatLift === null ? 'coxinhaMes' : treatLift > 0 ? 'coxinhaBoa' : 'coxinhaRotina') : treat === 'dinheiro' ? ui('coxinhaSemDinheiro') : '');
+  const treatNote = $derived.by(() => {
+    if (treat === 'dinheiro') return 'coxinhaSemDinheiro';
+    if (treat === 'mes') return treatLift === null ? 'coxinhaMes' : treatLift > 0 ? 'coxinhaBoa' : 'coxinhaRotina';
+    return { novidade: 'coxinhaVai', cedo: 'coxinhaCedo', sempre: 'coxinhaSempre' }[treatMood(s)];
+  });
+  const treatOff = $derived(treat !== 'ok' || game.busy);
   function eat() {
-    treatLift = game.eatCoxinha();
+    if (!treatOff) treatLift = game.eatCoxinha();
   }
   // One-time guide on the first Play screen of this device; dismissed with one tap.
   let showGuide = $state(!seen('guide'));
@@ -110,8 +115,9 @@
 {/snippet}
 
 {#snippet treatAction()}
-  <button type="button" disabled={treat !== 'ok'} onclick={eat}>{t(ui('coxinhaComer'), { valor: treatCost(s, params) })}</button>
-  <span class="small muted" role="status">{treatNote}</span>
+  <!-- aria-disabled, not disabled: the button turns itself off and must keep the keyboard focus. -->
+  <button type="button" aria-disabled={treatOff} onclick={eat}>{t(ui('coxinhaComer'), { valor: treatCost(s, params) })}</button>
+  <span class="small muted" role="status">{ui(treatNote)}</span>
 {/snippet}
 
 <div class="container">

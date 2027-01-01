@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { brParams } from './testParams';
-import { canTreat, eatCoxinha, newGame, runWithPolicy, setStanding, stepMonth, choose, treatCost } from './sim';
-import { capivaraPolicy } from './policies';
+import { canTreat, eatCoxinha, newGame, runWithPolicy, setStanding, stepMonth, choose, treatCost, treatMood } from './sim';
+import { capivaraPolicy, gastaoPolicy } from './policies';
 import { replay } from './review';
 import type { GameState } from './state';
 
@@ -48,13 +48,19 @@ describe('a coxinha once in a while', () => {
     pass(s, 1);
     s.cash = 100000;
     expect(eatCoxinha(s, p)).toBe(0);
-    pass(s, 3);
+    pass(s, 2);
+    s.cash = 100000;
+    expect(treatMood(s)).toBe('cedo');
+    pass(s, 1);
     s.cash = 100000;
     expect(eatCoxinha(s, p)).toBe(2);
     const kid = newGame({ seed: 1, startAge: 10 }, p);
     kid.cash = 10000;
     setStanding(kid, { lanche: 'compra' });
     expect(eatCoxinha(kid, p)).toBe(0);
+    const friday = adult();
+    setStanding(friday, { lanche: 'sexta' });
+    expect(eatCoxinha(friday, p)).toBe(0);
   });
 
   it('cannot hold wellbeing up: years of it end where a life without it does', () => {
@@ -71,6 +77,42 @@ describe('a coxinha once in a while', () => {
     for (const every of [1, 3]) expect(years(every) - without, `every ${every}`).toBeLessThanOrEqual(2);
   });
 
+  it('does not keep another boost alive, and barely moves the average of a life', () => {
+    const fade = (coxinha: boolean): number => {
+      const s = adult();
+      s.wellbeing = 75;
+      if (coxinha) eatCoxinha(s, p);
+      pass(s, 3);
+      return s.wellbeing;
+    };
+    expect(fade(true)).toBe(fade(false));
+    const average = (every: number): number => {
+      let sum = 0;
+      for (let seed = 1; seed <= 20; seed += 1) {
+        const s = newGame({ seed, startAge: 18 }, p);
+        while (!s.ended) {
+          if (s.pending) choose(s, p, gastaoPolicy.choose(s, p, s.pending));
+          else {
+            if (every) eatCoxinha(s, p);
+            stepMonth(s, p);
+          }
+          if (every && s.flags.coxinhaMonth !== undefined && treatMood(s) === 'cedo') while (!s.ended && !s.pending && treatMood(s) === 'cedo') stepMonth(s, p);
+        }
+        sum += s.history.reduce((a, h) => a + h.wellbeing, 0) / s.history.length;
+      }
+      return sum / 20;
+    };
+    expect(average(3) - average(0)).toBeLessThan(1.5);
+  });
+
+  it('follows prices, and a finished life eats no more', () => {
+    const s = adult();
+    s.macro.priceIndex = 2;
+    expect(treatCost(s, p)).toBe(p.lanchePrice * 2);
+    s.ended = true;
+    expect(eatCoxinha(s, p)).toBeNull();
+  });
+
   it('is part of the record, so the life replays exactly', () => {
     const s = newGame({ seed: 5, startAge: 18 }, p);
     capivaraPolicy.onStart?.(s, p);
@@ -82,7 +124,9 @@ describe('a coxinha once in a while', () => {
       }
     }
     expect(s.actions.some((a) => a.kind === 'coxinha')).toBe(true);
-    expect(replay(s, p)!.log).toEqual(s.log);
+    const r = replay(s, p)!;
+    expect(r.log).toEqual(s.log);
+    expect([r.cash, r.history]).toEqual([s.cash, s.history]);
     expect(s.seed).toBe(5);
     expect(runWithPolicy({ seed: 5, startAge: 18 }, p, capivaraPolicy).actions.some((a) => a.kind === 'coxinha')).toBe(false);
   });

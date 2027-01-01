@@ -127,7 +127,7 @@ export class Game {
 
   /** Advance one month (`untilStop` false) or month by month until the next stop or the end. */
   async advance(untilStop = false): Promise<void> {
-    const s = this.state;
+    let s = this.state;
     if (!s || this.busy || s.pending || s.ended) return;
     this.busy = true;
     try {
@@ -135,13 +135,19 @@ export class Game {
         stepMonth(s, params);
         this.touch(s);
         if (untilStop && !s.pending && !s.ended) await sleep(25);
-      } while (untilStop && !s.pending && !s.ended);
+        // Read it again: a standing order, a transfer or a coxinha during the pause mutated the
+        // newest clone, and stepping the old object would undo half of it.
+        s = this.state;
+      } while (untilStop && s && !s.pending && !s.ended);
     } finally {
       this.busy = false;
-      // A new stop replaces the last outcome; between stops it stays as a reminder.
-      if (s.pending) this.lastOutcome = null;
-      this.touch(s);
-      await this.afterChange();
+      // Null when the game was reset while months were running.
+      if (s) {
+        // A new stop replaces the last outcome; between stops it stays as a reminder.
+        if (s.pending) this.lastOutcome = null;
+        this.touch(s);
+        await this.afterChange();
+      }
     }
   }
 
