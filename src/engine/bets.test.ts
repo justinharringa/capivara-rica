@@ -132,7 +132,7 @@ describe('a monthly bet costs what it costs in real life', () => {
 
   it('a v4 save with past losses keeps them, and an open talk about stopping gains its numbers', () => {
     const s = life(18);
-    s.version = 4;
+    (s as { version: number }).version = 4;
     s.flags.betsLostTotal = 50000;
     s.pending = { eventId: 'parar_apostas', choices: [{ id: 'parar', tags: [] }], vars: { perdido: 50000 } };
     const m = migrateSave(s, p)!;
