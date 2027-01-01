@@ -4,10 +4,16 @@
 
   /**
    * A balance year by year, stacked by origin: deposits, interest on the deposits, interest on
-   * interest. The top band is the lesson: thin at first, then the thickest of the three.
+   * interest. The top band is the lesson: almost nothing at first, then it grows faster than the other two.
    * Tap or hover a year to read it; the table below has every shown year.
    */
-  let { points, startAge, note = '' }: { points: GrowthPoint[]; startAge?: number; note?: string } = $props();
+  let {
+    points,
+    startAge,
+    note = '',
+    depositedLabel = ui('splitDeposited'),
+    interestLabel = ui('splitInterest'),
+  }: { points: GrowthPoint[]; startAge?: number; note?: string; depositedLabel?: string; interestLabel?: string } = $props();
 
   const W = 640;
   const H = 260;
@@ -25,12 +31,17 @@
   const short = (v: number) => (v >= 100000000 ? `${(v / 100000000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mi` : v >= 100000 ? `${(v / 100000).toLocaleString('pt-BR', { maximumFractionDigits: v >= 1000000 ? 0 : 1 })} mil` : formatBRL(v));
   // The year being read; the last one until the player points at another.
   let picked = $state<number | null>(null);
+  // A new horizon starts from its own last year.
+  $effect(() => {
+    void points.length;
+    picked = null;
+  });
   const shown = $derived(bars[Math.min(picked ?? bars.length - 1, bars.length - 1)]);
   const parts = $derived(
     shown
       ? [
-          { k: 'dep', label: ui('splitDeposited'), v: shown.deposited },
-          { k: 'int', label: ui('splitInterest'), v: shown.interest },
+          { k: 'dep', label: depositedLabel, v: shown.deposited },
+          { k: 'int', label: interestLabel, v: shown.interest },
           { k: 'comp', label: ui('splitOnInterest'), v: shown.onInterest },
         ]
       : [],
@@ -52,7 +63,10 @@
         {/each}
       </ul>
     </figcaption>
-    <svg viewBox="0 0 {W} {H}" role="img" aria-label={ui('splitAria')} onpointermove={onMove} onpointerdown={onMove} onpointerleave={() => (picked = null)}>
+    <svg viewBox="0 0 {W} {H}" role="img" aria-label={ui('splitAria')} onpointermove={onMove} onpointerdown={onMove} onpointerleave={(e) => {
+        // A finger lifting also "leaves"; the tapped year must stay on screen.
+        if (e.pointerType === 'mouse') picked = null;
+      }}>
       {#each [0, 0.5, 1] as f (f)}
         <line x1={M.left} x2={W - M.right} y1={y((max / 1.04) * f)} y2={y((max / 1.04) * f)} class="gridline" />
         <text x={M.left - 6} y={y((max / 1.04) * f) + 5} class="tick" text-anchor="end">{short((max / 1.04) * f)}</text>
@@ -71,9 +85,11 @@
     {#if note}<p class="small muted">{note}</p>{/if}
     <details class="small">
       <summary>{ui('splitTable')}</summary>
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+      <div class="scroll" tabindex="0" role="region" aria-label={ui('splitTable')}>
       <table>
         <thead>
-          <tr><th>{ui(startAge === undefined ? 'splitYear' : 'splitAge')}</th><th>{ui('splitDeposited')}</th><th>{ui('splitInterest')}</th><th>{ui('splitOnInterest')}</th></tr>
+          <tr><th>{ui(startAge === undefined ? 'splitYear' : 'splitAge')}</th><th>{depositedLabel}</th><th>{interestLabel}</th><th>{ui('splitOnInterest')}</th></tr>
         </thead>
         <tbody>
           {#each bars.filter((_, i) => (i + 1) % every === 0) as d (d.year)}
@@ -81,6 +97,7 @@
           {/each}
         </tbody>
       </table>
+      </div>
     </details>
   </figure>
 {/if}
@@ -134,6 +151,12 @@
   .tick {
     font-size: 15px;
     fill: var(--ink-2);
+  }
+  .scroll {
+    overflow-x: auto;
+  }
+  td {
+    white-space: nowrap;
   }
   table {
     border-collapse: collapse;

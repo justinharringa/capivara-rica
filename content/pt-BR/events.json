@@ -1,6 +1,6 @@
 {
   "capitulo": {
-    "title": "Capítulo {capitulo} de {total}: {titulo}",
+    "title": "Capítulo {capitulo} de {capitulos}: {titulo}",
     "body": "Fim de {anterior}. Você chegou aos {idade} anos com {patrimonio}; no começo do capítulo tinha {inicio}. Nesse tempo seus investimentos renderam {juros} e você pagou {jurosPagos} de juros. Seu bem-estar ficou em {bemEstar} de 100, na média.",
     "capi": "Capítulo novo, mesmas regras: o juro trabalha pra quem tem saldo, e a vida não espera o saldo ficar pronto.",
     "choices": {
@@ -140,7 +140,7 @@
   },
   "celular_de_novo": {
     "title": "Ainda sem celular",
-    "body": "Seis meses depois. O intermediário custa {preco}, {pix} no Pix, {parcela} em 12x. Um usado, {usado}.",
+    "body": "Um tempo depois. O intermediário custa {preco}, {pix} no Pix, {parcela} em 12x. Um usado, {usado}.",
     "capi": "Esperar foi barato. Agora é decidir.",
     "choices": {
       "pix": {
@@ -157,7 +157,7 @@
       },
       "esperar": {
         "label": "Esperar de novo",
-        "detail": "Mais seis meses"
+        "detail": "A pergunta volta mais pra frente"
       }
     }
   },
@@ -373,7 +373,7 @@
     "choices": {
       "menos": {
         "label": "Pegar menos matérias",
-        "detail": "Forma 6 meses depois, dormindo melhor"
+        "detail": "Forma 6 meses depois. Mensalidades a mais: {custo}"
       },
       "continuar": {
         "label": "Continuar",
@@ -672,16 +672,21 @@
       "ajuda": {
         "label": "Pedir ajuda",
         "detail": "Conversar com alguém de confiança e ir ao posto de saúde, que é de graça",
-        "result": "Falar ajudou. O apoio continua pesando a favor do seu bem-estar pelos próximos 12 meses."
+        "result": "Falar ajudou. O apoio continua pesando a favor do seu bem-estar pelos próximos 12 meses. Na vida real também vale: procura um adulto de confiança. O CVV atende no 188, de graça, a qualquer hora."
       },
       "descansar": {
         "label": "Parar duas semanas",
         "detail": "Renda que deixa de entrar: {custo}",
         "result": "Você descansou e melhorou na hora. Agora vale olhar o que estava cansando."
       },
+      "descansar_pago": {
+        "label": "Parar duas semanas",
+        "detail": "Sem perder renda",
+        "result": "Você descansou e melhorou na hora. Agora vale olhar o que estava cansando."
+      },
       "seguir": {
         "label": "Aguentar mais um pouco",
-        "detail": "Nada muda, e é esse o problema",
+        "detail": "O cansaço continua, e pesa mais um pouco",
         "result": "Nada mudou por fora. Com o bem-estar abaixo de 40, o estudo anda na metade da velocidade e promoção não vem."
       }
     }
@@ -703,8 +708,8 @@
       },
       "bico": {
         "label": "Pegar bicos no fim de semana",
-        "detail": "{bico} agora, e menos descanso por um bom tempo",
-        "result": "Entrou dinheiro. Sem folga, seu bem-estar vai cair aos poucos."
+        "detail": "{bico} a mais por mês, durante um ano, sem folga",
+        "result": "Entra dinheiro todo mês, por um ano. Sem folga, seu bem-estar vai cair aos poucos."
       },
       "nada": {
         "label": "Deixar rolar",
@@ -715,22 +720,19 @@
   },
   "duas_capivaras": {
     "title": "As duas capivaras",
-    "body": "Lia guardou {mensal} por mês dos 15 aos 25 anos e parou. Téo guardou os mesmos {mensal} por mês dos 25 aos 35 e parou. Os dois deixaram o dinheiro rendendo {taxa}% ao ano acima da inflação. Aos 60, quem tem mais?",
+    "body": "Lia guardou {mensal} por mês dos 15 aos 25 anos e parou. Téo guardou os mesmos {mensal} por mês dos 25 aos 35 e parou. Os dois deixaram o dinheiro rendendo {taxa}% ao ano acima da inflação, antes do imposto. Aos 60, em reais de hoje, quem tem mais?",
     "capi": "Os dois tiraram do bolso exatamente {depositado}. Pensa antes de responder.",
     "choices": {
       "igual": {
         "label": "Os dois têm o mesmo",
-        "detail": "Guardaram a mesma quantia",
         "result": "Não empatou. Lia tem {cedo} e Téo tem {tarde}. Mesmo depósito, dez anos de diferença: {diferenca} a mais pra quem começou antes."
       },
       "pouco": {
         "label": "Lia, mas por pouco",
-        "detail": "Dez anos não mudam tanto",
         "result": "É a Lia, e não é por pouco. Lia tem {cedo} e Téo tem {tarde}. Mesmo depósito, dez anos de diferença: {diferenca} a mais pra quem começou antes."
       },
       "muito": {
         "label": "Lia, com folga",
-        "detail": "Dez anos a mais de juro sobre juro",
         "result": "Isso! Lia tem {cedo} e Téo tem {tarde}. Mesmo depósito, dez anos de diferença: {diferenca} a mais pra quem começou antes."
       }
     }

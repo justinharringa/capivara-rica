@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { brParams } from './testParams';
-import { newGame, stepMonth, choose, runWithPolicy, score, setStanding } from './sim';
+import { newGame, monthlyIncome, stepMonth, choose, runWithPolicy, score, setStanding } from './sim';
 import { capivaraPolicy, chooseByTags } from './policies';
 import { EVENTS } from './events';
 import { deposit, accrueInvestments } from './investments';
@@ -21,6 +21,7 @@ function adult(): GameState {
   s.pending = null;
   return s;
 }
+const emptyMonth = { month: 0, income: 0, costs: 0, committed: 0, saved: 0, interestEarned: 0, interestOnInterest: 0, interestPaid: 0, betsLost: 0, cashBefore: 0, cashAfter: 0 };
 const ids = (s: GameState) => wellbeingFactors(s, p).map((f) => f.id);
 
 describe('wellbeing follows how the player lives', () => {
@@ -52,6 +53,7 @@ describe('wellbeing follows how the player lives', () => {
     s.cash = -100;
     s.negativadoUntilMonth = 50;
     setStanding(s, { savePct: 1 });
+    s.lastMonth = { ...emptyMonth, saved: 100 };
     expect(ids(s)).toEqual(expect.arrayContaining(['dupla', 'vermelho', 'nome', 'aperto']));
     expect(wellbeingTarget(s, p)).toBeLessThan(WELLBEING_LOW);
     const calm = adult();
@@ -74,6 +76,57 @@ describe('wellbeing follows how the player lives', () => {
     pick(s, 'esgotamento', 'ajuda');
     expect(ids(s)).toContain('apoio');
     expect(ev('esgotamento').eligible({ s, p })).toBe(false);
+  });
+
+  it('every factor moves the target by its own amount', () => {
+    const cases: Array<[string, number, (s: GameState) => void]> = [
+      ['turma', 8, (s) => (s.flags.habito = HABIT.turma)],
+      ['bico', -6, (s) => (s.flags.habito = HABIT.bico)],
+      ['apoio', 6, (s) => (s.flags.apoioAte = s.month + 1)],
+      ['companhia', 4, (s) => (s.flags.juntos = 1)],
+      ['estilo', 5, (s) => setStanding(s, { lifestyle: 'folgado' })],
+      ['reserva', 5, (s) => (s.cash = 100000000)],
+      ['aperto', -6, (s) => (setStanding(s, { savePct: 0.8 }), (s.lastMonth = { ...emptyMonth, saved: 1 }))],
+      ['dupla', -6, (s) => ((s.career.job = 'atendente'), (s.career.study = { track: 'tecnico', label: 'x', remaining: 9, monthlyCost: 0 }))],
+      ['parcelas', -10, (s) => s.parcelas.push({ id: 'x', label: 'x', amount: 100000, remaining: 3, onCard: false })],
+      ['vermelho', -10, (s) => (s.cash = -1)],
+      ['nome', -10, (s) => (s.negativadoUntilMonth = s.month + 9)],
+      ['apostas', -5, (s) => setStanding(s, { bets: 5000 })],
+      ['pais', -8, (s) => (s.flags.paisMonth = s.month)],
+    ];
+    for (const [id, delta, arrange] of cases) {
+      const s = adult();
+      arrange(s);
+      expect(wellbeingFactors(s, p), id).toEqual([{ id, delta }]);
+    }
+  });
+
+  it('an exhausted student moves half as fast through the course', () => {
+    const s = adult();
+    s.career.study = { track: 'superiorPublica', label: 'x', remaining: 40, monthlyCost: 0 };
+    for (let i = 0; i < 12; i += 1) {
+      s.pending = null;
+      s.wellbeing = 10;
+      stepMonth(s, p);
+    }
+    expect(s.career.study?.remaining).toBe(34);
+  });
+
+  it('weekend gigs pay every month for a year, then the weekends come back; asking for help ends them too', () => {
+    const s = adult();
+    s.career.job = 'atendente';
+    s.career.salary = p.minimumWage;
+    const before = monthlyIncome(s, p);
+    pick(s, 'tempo_livre', 'bico');
+    expect(monthlyIncome(s, p) - before).toBe(p.bicoWeekPay);
+    const t = structuredClone(s);
+    for (let i = 0; i < 12; i += 1) {
+      s.pending = null;
+      stepMonth(s, p);
+    }
+    expect(s.flags.habito).toBe(HABIT.nenhum);
+    pick(t, 'esgotamento', 'ajuda');
+    expect(monthlyIncome(t, p)).toBe(before);
   });
 
   it('two weeks of rest cost a gig worker income and a CLT worker nothing', () => {
@@ -108,7 +161,7 @@ describe('wellbeing follows how the player lives', () => {
 
   it('names every factor in pt-BR, and every wellbeing choice explains what it did', () => {
     const names = (strings as { app: { wbFactors: Record<string, string> } }).app.wbFactors;
-    for (const id of ['estilo', 'turma', 'bico', 'apoio', 'reserva', 'companhia', 'aperto', 'parcelas', 'dupla', 'vermelho', 'nome']) expect(names[id], id).toBeTruthy();
+    for (const id of ['estilo', 'turma', 'bico', 'apoio', 'reserva', 'companhia', 'aperto', 'parcelas', 'dupla', 'vermelho', 'nome', 'apostas', 'pais']) expect(names[id], id).toBeTruthy();
     for (const id of ['esgotamento', 'tempo_livre', 'duas_capivaras']) {
       for (const c of ev(id).choices) expect((texts as Record<string, { choices: Record<string, { result?: string }> }>)[id]!.choices[c.id]!.result, `${id}/${c.id}`).toBeTruthy();
     }

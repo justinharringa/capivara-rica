@@ -25,7 +25,7 @@ import { accrueInvestments, deposit, drawDown, investedTotal, liquid, spendable,
 import { settleCard, chargeCard, accrueRotativo } from './card';
 import { annualRaise, jobSalary, netPay, LEVEL_RANK } from './career';
 import type { JobId } from './state';
-import { driftWellbeing, studyStalls } from './wellbeing';
+import { HABIT, driftWellbeing, studyStalls } from './wellbeing';
 import { EVENTS, type EventDef, type EventContext } from './events';
 
 // ---------------------------------------------------------------------------
@@ -215,6 +215,7 @@ export function monthlyIncome(s: GameState, p: Params): Centavos {
   }
   if (s.flags.peDeMeia && isTeen(s)) total += priced(s, p.peDeMeiaMonthly);
   if ((s.flags.seguroMeses ?? 0) > 0) total += s.flags.seguroValor ?? 0;
+  if (s.flags.habito === HABIT.bico) total += priced(s, p.bicoWeekPay);
   return total;
 }
 
@@ -521,7 +522,8 @@ export function stepMonth(s: GameState, p: Params): void {
       s.cash = short > 0 ? 0 : s.cash;
       if (short > 0) {
         log(s, 'bad', 'pais_cobriram', { valor: short });
-        bumpWellbeing(s, -3);
+        // A factor while it lasts (wellbeing.ts), so the screen can say why the level is falling.
+        s.flags.paisMonth = s.month;
       } else {
         s.cash = 0;
       }
@@ -555,6 +557,7 @@ export function stepMonth(s: GameState, p: Params): void {
 
   // 10. Wellbeing drifts toward what this life looks like: habits, debts, rest (wellbeing.ts).
   driftWellbeing(s, p);
+  if (s.flags.habito === HABIT.bico && s.month >= (s.flags.bicoAte ?? 0)) s.flags.habito = HABIT.nenhum;
   if (s.negativadoUntilMonth !== null && s.month >= s.negativadoUntilMonth) {
     s.negativadoUntilMonth = null;
     s.card.blocked = false;

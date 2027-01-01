@@ -67,7 +67,16 @@ const MIGRATIONS: Record<number, (s: Loose, p: Params) => Loose> = {
     s.version = 4;
     s.stats.interestOnInterest ??= 0;
     if (s.lastMonth) s.lastMonth.interestOnInterest ??= 0;
-    s.flags.migratedAtMonth = s.month;
+    // Not migratedAtMonth: that one says since when ALL the statistics count, and a v3 save has
+    // the others from birth. This one covers interest on interest alone.
+    s.flags.onInterestSince = s.month;
+    // The chapter count was called `total`, which elsewhere is money. Old diary entries follow.
+    for (const e of s.log as Array<{ key: string; vars?: Loose }>) {
+      if (/^(ev|ch):capitulo/.test(e.key) && e.vars && 'total' in e.vars) {
+        e.vars.capitulos = e.vars.total;
+        delete e.vars.total;
+      }
+    }
     const pending = String(s.pending?.eventId ?? '');
     if (pending === 'capitulo' || pending === 'revisao_anual') s.pending = rebuildStop(s as GameState, p, pending);
     return s;

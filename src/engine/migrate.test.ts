@@ -134,6 +134,28 @@ describe('save migrations', () => {
     expect(s.flags.migratedAtMonth).toBe(raw.month);
   });
 
+  it('the v3 step counts interest on interest from the update, and leaves the other statistics alone', () => {
+    const v3 = fixtures.find((f) => f.version === 3)!.save as GameState;
+    const s = migrateSave(structuredClone(v3), p)!;
+    expect(s.flags.onInterestSince).toBe(v3.month);
+    expect(s.flags.migratedAtMonth).toBeUndefined();
+    expect(s.stats.interestEarned).toBe(v3.stats.interestEarned);
+    const again = structuredClone(v3);
+    again.flags.migratedAtMonth = 7;
+    expect(migrateSave(again, p)!.flags.migratedAtMonth).toBe(7);
+  });
+
+  it('the v3 step rebuilds the stops whose texts gained vars, and renames the chapter count in the diary', () => {
+    for (const eventId of ['capitulo', 'revisao_anual']) {
+      const v3 = structuredClone(fixtures.find((f) => f.version === 3)!.save) as GameState;
+      v3.pending = { eventId, choices: [{ id: 'ok', tags: [] }], vars: { total: 5 } };
+      v3.log.push({ month: 1, ageMonths: 168, kind: 'event', key: 'ev:capitulo', vars: { capitulo: 2, total: 5 } });
+      const s = migrateSave(v3, p)!;
+      expect(s.pending?.vars.bemEstar, eventId).toBeTypeOf('number');
+      expect(s.log.at(-1)!.vars).toEqual({ capitulo: 2, capitulos: 5 });
+    }
+  });
+
   it('refuses what it cannot read, and never throws: garbage, no version, a newer version, a gap, a step that fails', () => {
     expect(migrateSave(null, p)).toBeNull();
     expect(migrateSave('x', p)).toBeNull();

@@ -6,6 +6,7 @@
   import { monthlyRate } from '$engine/investments';
   import { renderShareCard, shareOrDownload } from '$lib/shareCard';
   import Capivara from './Capivara.svelte';
+  import { isNegativado } from '$engine/state';
   import { averageWellbeing, WELLBEING_BASE } from '$engine/wellbeing';
   import Chart from './Chart.svelte';
   import GrowthChart from './GrowthChart.svelte';
@@ -19,7 +20,12 @@
   const lived = $derived(averageWellbeing(s.history));
   const ghostLived = $derived(g ? averageWellbeing(g.history) : null);
   const well = $derived(lived >= WELLBEING_BASE);
-  const verdict = $derived(ui(yours >= theirs ? (well ? 'verdictRichWell' : 'verdictRichTired') : well ? 'verdictPoorWell' : 'verdictPoorTired'));
+  // A life paid for with interest is never praised as simply lived well.
+  const indebted = $derived(s.stats.interestPaid > s.stats.interestEarned || isNegativado(s));
+  const verdictKey = $derived(
+    well && indebted ? 'verdictWellDebt' : yours === theirs ? 'verdictSame' : yours > theirs ? (well ? 'verdictRichWell' : 'verdictRichTired') : well ? 'verdictPoorWell' : 'verdictPoorTired',
+  );
+  const verdict = $derived(t(ui(verdictKey), { jurosPagos: s.stats.interestPaid }));
   let copied = $state(false);
   let shared = $state(false);
 
@@ -35,7 +41,13 @@
   const HORIZONS = [40, 50, 60];
   let horizon = $state(40);
   const today = (v: number) => Math.round(v / s.macro.priceIndex);
-  const future = $derived(growthSplit(today(base), today(monthly), realRate, 30));
+  // With nothing saved and nothing left over, the question becomes "what if I start now?".
+  const fresh = $derived(base <= 0 && monthly <= 0);
+  const deposit = $derived(fresh ? params.snowballMonthly : today(monthly));
+  const codaBody = $derived(ui(fresh ? 'codaBodyStart' : monthly <= 0 ? 'codaBodyNoSaving' : 'codaBody'));
+  // Money that loses to inflation has no interest on interest to show, and must not look as if it did.
+  const grows = $derived(realRate > 0);
+  const future = $derived(growthSplit(today(base), deposit, realRate, 30));
   const totalAt = (age: number) => {
     const d = future[age - 30]!;
     return d.deposited + d.interest + d.onInterest;
@@ -107,9 +119,13 @@
     <p class="small muted">{t(ui('statsSince'), { idade: Math.floor((s.startAge * 12 + s.flags.migratedAtMonth) / 12) })}</p>
   {/if}
 
+  {#if s.flags.onInterestSince !== undefined}
+    <p class="small muted">{t(ui('onInterestSince'), { idade: Math.floor((s.startAge * 12 + s.flags.onInterestSince) / 12) })}</p>
+  {/if}
+
   <section class="card coda">
     <h2>{ui('codaTitle')}</h2>
-    <p>{t(ui('codaBody'), { mensal: today(monthly), onde: s.standing.saveInto })}</p>
+    <p>{t(codaBody, { mensal: deposit, onde: s.standing.saveInto })}</p>
     {#if !revealed}
       <label class="small">
         {ui('codaGuess')}
@@ -119,16 +135,20 @@
     {:else}
       <p class="reveal">
         Seu palpite: <strong>{formatBRL(Math.max(0, parseReais(guess)))}</strong>.
-        {t(ui('codaResult'), { aos40: totalAt(40), depositado: today(monthly) * 120 })}
+        {t(ui('codaResult'), { aos40: totalAt(40), depositado: deposit * 120 })}
       </p>
       <div class="row horizons" role="group" aria-label={ui('codaPick')}>
         {#each HORIZONS as h (h)}
           <button type="button" aria-pressed={horizon === h} onclick={() => (horizon = h)}>{t(ui('codaHorizon'), { idade: h })}</button>
         {/each}
       </div>
+      {#if grows}
       <p aria-live="polite"><strong>{t(ui('codaLong'), { idade: horizon, valor: totalAt(horizon), juros: Math.max(0, future[horizon - 30]!.onInterest) })}</strong></p>
-      <GrowthChart points={future.slice(0, horizon - 30 + 1)} startAge={30} note={t(ui('codaNote'), { taxa: Math.round(params.realRateLongRun * 100) })} />
+      <GrowthChart points={future.slice(0, horizon - 30 + 1)} startAge={30} depositedLabel={ui('splitBase')} interestLabel={ui('splitBaseInterest')} note={t(ui('codaNote'), { taxa: Math.round(params.realRateLongRun * 100) })} />
       <p class="capi-line small"><span aria-hidden="true">🐾</span> {ui('codaCapi')}</p>
+      {:else}
+      <p aria-live="polite"><strong>{t(ui('codaNoGrowth'), { idade: horizon, valor: totalAt(horizon), onde: s.standing.saveInto })}</strong></p>
+      {/if}
     {/if}
   </section>
 
@@ -138,7 +158,9 @@
       <p class="muted small">{ui('ghostDesc')}{#if game.ghostSince !== null} {t(ui('ghostSince'), { idade: Math.floor(game.ghostSince / 12) })}{/if}</p>
       <Chart you={s.history} ghost={g.history} deflateYou={s.macro.priceIndex} deflateGhost={g.macro.priceIndex} />
       <p class="small" style="margin-top:8px">
-        {#if yours >= theirs}
+        {#if yours === theirs}
+          Empate. Vocês fizeram as mesmas contas.
+        {:else if yours > theirs}
           Você venceu a Capivara por {formatBRL(yours - theirs)}. Ela quer saber como.
         {:else}
           A Capivara terminou {formatBRL(theirs - yours)} à frente, com a mesma sorte que você. A diferença foi escolha, não azar.

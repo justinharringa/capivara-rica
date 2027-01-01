@@ -72,6 +72,7 @@
     "ev:presente_vovo": 1,
     "ev:lanche": 1,
     "mesesExausto": 0,
+    "diamantesMonth": 27,
     "cardMissedThisYear": 0,
     "ev:aniversario:1": 1,
     "ev:tempo_livre:1": 1,
@@ -149,21 +150,9 @@
     },
     {
       "kind": "choice",
-      "month": 13,
-      "eventId": "diamantes",
-      "choiceId": "nao"
-    },
-    {
-      "kind": "choice",
       "month": 15,
       "eventId": "tempo_livre",
       "choiceId": "turma"
-    },
-    {
-      "kind": "choice",
-      "month": 17,
-      "eventId": "diamantes",
-      "choiceId": "nao"
     },
     {
       "kind": "choice",
@@ -331,7 +320,7 @@
       "cash": 115924,
       "invested": 49347,
       "debt": 0,
-      "wellbeing": 60
+      "wellbeing": 61
     },
     {
       "month": 15,
@@ -367,7 +356,7 @@
       "cash": 153156,
       "invested": 58655,
       "debt": 0,
-      "wellbeing": 64
+      "wellbeing": 65
     },
     {
       "month": 19,
@@ -376,7 +365,7 @@
       "cash": 162464,
       "invested": 60982,
       "debt": 0,
-      "wellbeing": 65
+      "wellbeing": 66
     },
     {
       "month": 20,
@@ -385,7 +374,7 @@
       "cash": 171772,
       "invested": 63309,
       "debt": 0,
-      "wellbeing": 66
+      "wellbeing": 67
     },
     {
       "month": 21,
@@ -394,7 +383,7 @@
       "cash": 181080,
       "invested": 65636,
       "debt": 0,
-      "wellbeing": 67
+      "wellbeing": 68
     },
     {
       "month": 22,
@@ -566,24 +555,6 @@
       }
     },
     {
-      "month": 13,
-      "ageMonths": 133,
-      "kind": "event",
-      "key": "ev:diamantes",
-      "vars": {
-        "preco": 3110
-      }
-    },
-    {
-      "month": 13,
-      "ageMonths": 133,
-      "kind": "choice",
-      "key": "ch:diamantes:nao",
-      "vars": {
-        "preco": 3110
-      }
-    },
-    {
       "month": 15,
       "ageMonths": 135,
       "kind": "event",
@@ -601,24 +572,6 @@
       "vars": {
         "preco": 58564,
         "bico": 15548
-      }
-    },
-    {
-      "month": 17,
-      "ageMonths": 137,
-      "kind": "event",
-      "key": "ev:diamantes",
-      "vars": {
-        "preco": 3110
-      }
-    },
-    {
-      "month": 17,
-      "ageMonths": 137,
-      "kind": "choice",
-      "key": "ch:diamantes:nao",
-      "vars": {
-        "preco": 3110
       }
     },
     {
@@ -718,6 +671,6 @@
   ],
   "pending": null,
   "ended": false,
-  "stopsCount": 11,
+  "stopsCount": 9,
   "lastRandomStopMonth": 27
 }

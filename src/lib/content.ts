@@ -25,7 +25,7 @@ export const strings = stringsJson as unknown as {
 };
 
 /** Vars that are plain numbers, not centavos. Everything else numeric is money. */
-const NON_MONEY = new Set(['idade', 'chance', 'meses', 'anos', 'comprometido', 'guardando', 'minimo', 'start', 'capitulo', 'total', 'aliquota', 'premio', 'bemEstar', 'taxa']);
+const NON_MONEY = new Set(['idade', 'chance', 'meses', 'anos', 'comprometido', 'guardando', 'minimo', 'start', 'capitulo', 'capitulos', 'aliquota', 'premio', 'bemEstar', 'taxa']);
 
 /** String vars that are keys into a strings.app table rather than literal text. */
 const STRING_TABLES: Record<string, Dict> = {

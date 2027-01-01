@@ -3,7 +3,7 @@ import type { GameState, HistoryPoint } from './state';
 import { isAdult } from './state';
 import { clamp } from './rng';
 import { spendable } from './investments';
-import { comprometimento, lifestyleMood, log, monthlyFixedCosts, committedMonthly, monthlyIncome } from './sim';
+import { comprometimento, lifestyleMood, log, monthlyFixedCosts, committedMonthly } from './sim';
 import { isNegativado } from './state';
 
 /**
@@ -22,7 +22,7 @@ export const LOW_MONTHS_TO_STOP = 3;
 /** Saving at least this share of every surplus leaves nothing for the player. */
 export const TIGHT_SAVE_PCT = 0.8;
 
-export type WellbeingFactorId = 'estilo' | 'turma' | 'bico' | 'apoio' | 'reserva' | 'companhia' | 'aperto' | 'parcelas' | 'dupla' | 'vermelho' | 'nome';
+export type WellbeingFactorId = 'estilo' | 'turma' | 'bico' | 'apoio' | 'reserva' | 'companhia' | 'aperto' | 'parcelas' | 'dupla' | 'vermelho' | 'nome' | 'apostas' | 'pais';
 export interface WellbeingFactor {
   id: WellbeingFactorId;
   delta: number;
@@ -45,11 +45,13 @@ export function wellbeingFactors(s: GameState, p: Params): WellbeingFactor[] {
   }
   add('companhia', s.flags.juntos ? 4 : 0);
   add('estilo', lifestyleMood(s, p));
-  add('aperto', s.standing.savePct >= TIGHT_SAVE_PCT && monthlyIncome(s, p) > 0 ? -6 : 0);
+  add('aperto', s.standing.savePct >= TIGHT_SAVE_PCT && (s.lastMonth?.saved ?? 0) > 0 ? -6 : 0);
   add('bico', s.flags.habito === HABIT.bico ? -6 : 0);
   add('dupla', s.career.study && s.career.job !== 'nenhum' ? -6 : 0);
   const comp = comprometimento(s, p);
   add('parcelas', comp >= p.comprometimentoRed ? -10 : comp >= p.comprometimentoYellow ? -4 : 0);
+  add('apostas', s.standing.bets > 0 ? -5 : 0);
+  add('pais', s.flags.paisMonth !== undefined && s.flags.paisMonth === s.month ? -8 : 0);
   add('vermelho', s.cash < 0 ? -10 : 0);
   add('nome', isNegativado(s) ? -10 : 0);
   return out;

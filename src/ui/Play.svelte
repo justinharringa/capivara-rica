@@ -93,6 +93,15 @@
   }
 </script>
 
+<!-- Under the choices while a stop is open, so it never pushes them below the fold. -->
+{#snippet wellbeingLine()}
+  <p class="lastmonth small muted">
+    <strong>{ui('wbTitle')}</strong> ({wbGap > 0 ? ui('wbUp') : wbGap < 0 ? ui('wbDown') : ui('wbSteady')}):
+    {#each factors as f, i (f.id)}{i ? ' · ' : ''}<span class:good={f.delta > 0} class:bad={f.delta < 0}>{f.delta > 0 ? '+' : '−'}{Math.abs(f.delta)} {strings.app.wbFactors[f.id]}</span>{:else}{ui('wbNone')}{/each}
+    {#if isExhausted(s)}<br /><span class="bad">{ui('wbLow')}</span>{/if}
+  </p>
+{/snippet}
+
 <div class="container">
   <header class="row top">
     <span class="capi-wrap" class:hop={ticking}>
@@ -156,11 +165,7 @@
     {/if}
   </div>
 
-  <p class="lastmonth small muted">
-    <strong>{ui('wbTitle')}</strong> ({wbGap > 0 ? ui('wbUp') : wbGap < 0 ? ui('wbDown') : ui('wbSteady')}):
-    {#each factors as f, i (f.id)}{i ? ' · ' : ''}<span class:good={f.delta > 0} class:bad={f.delta < 0}>{f.delta > 0 ? '+' : '−'}{Math.abs(f.delta)} {strings.app.wbFactors[f.id]}</span>{:else}{ui('wbNone')}{/each}
-    {#if isExhausted(s)}<br /><span class="bad">{ui('wbLow')}</span>{/if}
-  </p>
+  {#if !s.pending}{@render wellbeingLine()}{/if}
 
   {#if moveOpen}
     <MoveMoney onclose={() => (moveOpen = false)} />
@@ -181,6 +186,7 @@
 
   {#if s.pending}
     <StopCard stop={s.pending} />
+    {@render wellbeingLine()}
   {:else}
     {#if game.lastOutcome}
       <Outcome outcome={game.lastOutcome} />

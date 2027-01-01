@@ -62,7 +62,8 @@ operacional do que o código implementa hoje e do que falta.
 - Bem-estar com consequência (2026-12-31, `src/engine/wellbeing.ts`; retorno de um jogador: "a
   capivara só pensa em dinheiro"). O nível caminha todo mês para um alvo que soma o que a vida tem
   agora: turma toda semana, apoio, reserva de 3 meses, dividir a casa, estilo de vida; contra,
-  parcelas pesadas, conta no vermelho, nome sujo, trabalhar e estudar, guardar 80% ou mais, bicos.
+  parcelas pesadas, conta no vermelho, nome sujo, trabalhar e estudar, guardar 80% ou mais, bicos (pagos todo mês, por um ano), apostas e
+  os pais cobrindo a conta.
   Compra é pico que passa; hábito muda a base. Abaixo de 40 o estudo anda na metade da velocidade,
   não há promoção e, depois de 3 meses, o jogo para e conversa (`esgotamento`, saída gratuita).
   A tela mostra cada fator, o bem-estar da Capivara ao lado, e o rosto dela segue o bem-estar
