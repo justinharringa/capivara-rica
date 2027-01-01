@@ -1,7 +1,7 @@
 import brJson from '$data/br/2026-11.json';
 import { loadParams, type ParamFile } from '$engine/params';
 import type { GameState, HistoryPoint, StartAge, Standing, CardPolicy, SaveTarget } from '$engine/state';
-import { newGame, stepMonth, choose, setStanding, setCardPolicy, runWithPolicy, runWithPolicyFrom, debtTotal, committedMonthly, depositSavings, withdrawSavings } from '$engine/sim';
+import { eatCoxinha, newGame, stepMonth, choose, setStanding, setCardPolicy, runWithPolicy, runWithPolicyFrom, debtTotal, committedMonthly, depositSavings, withdrawSavings } from '$engine/sim';
 import { savedTotal } from '$engine/investments';
 import { capivaraPolicy } from '$engine/policies';
 import { costliestDecisions, type DecisionCost } from '$engine/review';
@@ -177,6 +177,16 @@ export class Game {
     setStanding(s, patch, true);
     this.touch(s);
     void writeSave(s);
+  }
+
+  /** A coxinha because the player felt like one. Returns the wellbeing lift, null when refused. */
+  eatCoxinha(): number | null {
+    const s = this.state;
+    if (!s) return null;
+    const lift = eatCoxinha(s, params, true);
+    this.touch(s);
+    void writeSave(s);
+    return lift;
   }
 
   /** Conta → Guardado, into the standing-order target. */

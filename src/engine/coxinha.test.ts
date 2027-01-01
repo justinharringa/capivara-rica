@@ -1,0 +1,89 @@
+import { describe, expect, it } from 'vitest';
+import { brParams } from './testParams';
+import { canTreat, eatCoxinha, newGame, runWithPolicy, setStanding, stepMonth, choose, treatCost } from './sim';
+import { capivaraPolicy } from './policies';
+import { replay } from './review';
+import type { GameState } from './state';
+
+const p = brParams();
+function adult(): GameState {
+  const s = newGame({ seed: 1, startAge: 18 }, p);
+  s.pending = null;
+  s.cash = 100000;
+  return s;
+}
+function pass(s: GameState, n: number): void {
+  for (let i = 0; i < n; i += 1) {
+    s.pending = null;
+    stepMonth(s, p);
+  }
+  s.pending = null;
+}
+
+describe('a coxinha once in a while', () => {
+  it('costs one snack, lifts a little, and only once a month', () => {
+    const s = adult();
+    const before = s.wellbeing;
+    expect(eatCoxinha(s, p, true)).toBe(2);
+    expect(s.cash).toBe(100000 - p.lanchePrice);
+    expect(s.wellbeing).toBe(before + 2);
+    expect(canTreat(s, p)).toBe('mes');
+    expect(eatCoxinha(s, p, true)).toBeNull();
+    expect(s.cash).toBe(100000 - p.lanchePrice);
+    expect(s.actions.filter((a) => a.kind === 'coxinha').length).toBe(1);
+  });
+
+  it('is never bought on credit or from savings', () => {
+    const s = adult();
+    s.cash = treatCost(s, p) - 1;
+    s.cofrinho = 100000;
+    expect(canTreat(s, p)).toBe('dinheiro');
+    expect(eatCoxinha(s, p)).toBeNull();
+    expect(s.cofrinho).toBe(100000);
+  });
+
+  it('one right after another stops helping, and a child who buys every day feels nothing new', () => {
+    const s = adult();
+    eatCoxinha(s, p);
+    pass(s, 1);
+    s.cash = 100000;
+    expect(eatCoxinha(s, p)).toBe(0);
+    pass(s, 3);
+    s.cash = 100000;
+    expect(eatCoxinha(s, p)).toBe(2);
+    const kid = newGame({ seed: 1, startAge: 10 }, p);
+    kid.cash = 10000;
+    setStanding(kid, { lanche: 'compra' });
+    expect(eatCoxinha(kid, p)).toBe(0);
+  });
+
+  it('cannot hold wellbeing up: years of it end where a life without it does', () => {
+    const years = (every: number): number => {
+      const s = adult();
+      for (let i = 0; i < 48; i += 1) {
+        s.cash = 1000000;
+        if (every && i % every === 0) eatCoxinha(s, p);
+        pass(s, 1);
+      }
+      return s.wellbeing;
+    };
+    const without = years(0);
+    for (const every of [1, 3]) expect(years(every) - without, `every ${every}`).toBeLessThanOrEqual(2);
+  });
+
+  it('is part of the record, so the life replays exactly', () => {
+    const s = newGame({ seed: 5, startAge: 18 }, p);
+    capivaraPolicy.onStart?.(s, p);
+    while (!s.ended) {
+      if (s.pending) choose(s, p, capivaraPolicy.choose(s, p, s.pending));
+      else {
+        if (s.month % 4 === 1) eatCoxinha(s, p, true);
+        stepMonth(s, p);
+      }
+    }
+    expect(s.actions.some((a) => a.kind === 'coxinha')).toBe(true);
+    expect(replay(s, p)!.log).toEqual(s.log);
+    expect(s.seed).toBe(5);
+    expect(runWithPolicy({ seed: 5, startAge: 18 }, p, capivaraPolicy).actions.some((a) => a.kind === 'coxinha')).toBe(false);
+  });
+});

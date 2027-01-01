@@ -201,6 +201,7 @@ export type Action =
   | { kind: 'choice'; month: number; eventId: string; choiceId: string }
   | { kind: 'standing'; month: number; patch: Partial<Standing> }
   | { kind: 'cardPolicy'; month: number; policy: CardPolicy }
+  | { kind: 'coxinha'; month: number }
   | { kind: 'deposit'; month: number; amount: Centavos }
   | { kind: 'withdraw'; month: number; target: SaveTarget; amount: Centavos };
 

@@ -1,7 +1,7 @@
 import type { Centavos } from './money';
 import type { Params } from './params';
 import type { GameState, Action, Stop } from './state';
-import { newGame, stepMonth, choose, score, setStanding, setCardPolicy, depositSavings, withdrawSavings, type Policy } from './sim';
+import { eatCoxinha, newGame, stepMonth, choose, score, setStanding, setCardPolicy, depositSavings, withdrawSavings, type Policy } from './sim';
 
 /**
  * "As decisões que mais custaram": for each stop where the player did not take the Capivara's
@@ -33,6 +33,9 @@ function applyAction(s: GameState, p: Params, a: Action): void {
       break;
     case 'cardPolicy':
       setCardPolicy(s, a.policy);
+      break;
+    case 'coxinha':
+      eatCoxinha(s, p);
       break;
     case 'deposit':
       depositSavings(s, a.amount);

@@ -67,6 +67,8 @@ operacional do que o código implementa hoje e do que falta.
   Coxinha de sexta (2027-01-01): opção no lanche da escola e, para o adulto que ainda não tem, uma
   pergunta única. Um quinto do preço da cantina diária, +3 enquanto durar, em pausa com a conta no vermelho; a Capivara também come.
   Comprar todo dia não soma nada: todo dia vira rotina.
+  Coxinha avulsa (2027-01-01, pedido do Justin): botão no bem-estar, uma por mês, paga da conta e
+  nunca no crédito. +2 que passa, e só 3 meses depois da última: subir o nível na base do lanche não dá.
   Compra é pico que passa; hábito muda a base. Abaixo de 40 o estudo anda na metade da velocidade,
   não há promoção e, depois de 3 meses, o jogo para e conversa (`esgotamento`, saída gratuita).
   A tela mostra cada fator, o bem-estar da Capivara ao lado, e o rosto dela segue o bem-estar
@@ -78,7 +80,7 @@ operacional do que o código implementa hoje e do que falta.
   até a perda média de quem aposta (`betsMeanMonthlyLoss`), o aviso só usa mês vazio (`idle`),
   cada evento sorteado tem sua fatia fixa da sorte do mês (uma escolha não redistribui o azar), e o
   fim mostra o que o dinheiro perdido teria virado num CDB. Nada é sorteado nem ganho. Quem
-  continua vê o teleatendimento gratuito do SUS (18+ e família: Meu SUS Digital, 136).
+  continua vê o teleatendimento gratuito do SUS (18+ e família, no Meu SUS Digital; orientação no 136).
 - Juro composto visível (2026-12-31): "As duas capivaras" (mesmo depósito, dez anos de diferença),
   gráfico que separa depósitos, juros e juros sobre juros na primeira aplicação e no fim, horizonte
   de 40, 50 e 60 anos com taxa real limitada à de longo prazo (`realRateLongRun`), e marcos no

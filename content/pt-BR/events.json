@@ -217,7 +217,7 @@
   },
   "parar_apostas": {
     "title": "Olha o extrato",
-    "body": "Você já deixou {perdido} no tigrinho. Hoje aposta {aposta} por mês e, na média, perde {perda}.",
+    "body": "Você já deixou {perdido} no tigrinho, sem descontar a inflação. Hoje aposta {aposta} por mês e, na média, perde {perda}.",
     "capi": "Não existe estratégia. Existe a casa.",
     "choices": {
       "parar": {
