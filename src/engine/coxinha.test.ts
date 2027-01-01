@@ -21,16 +21,46 @@ function pass(s: GameState, n: number): void {
 }
 
 describe('a coxinha once in a while', () => {
-  it('costs one snack, lifts a little, and only once a month', () => {
+  it('costs one snack and lifts a little, and a second in the month does nothing more', () => {
     const s = adult();
     const before = s.wellbeing;
     expect(eatCoxinha(s, p, true)).toBe(2);
     expect(s.cash).toBe(100000 - p.lanchePrice);
     expect(s.wellbeing).toBe(before + 2);
-    expect(canTreat(s, p)).toBe('mes');
-    expect(eatCoxinha(s, p, true)).toBeNull();
-    expect(s.cash).toBe(100000 - p.lanchePrice);
-    expect(s.actions.filter((a) => a.kind === 'coxinha').length).toBe(1);
+    expect(eatCoxinha(s, p, true)).toBe(0);
+    expect(s.wellbeing).toBe(before + 2);
+    expect(s.cash).toBe(100000 - 2 * p.lanchePrice);
+    expect(s.actions.filter((a) => a.kind === 'coxinha').length).toBe(2);
+  });
+
+  it('the third in a month is a tummy ache, gone the next month', () => {
+    const eat = (n: number, wellbeing: number): GameState => {
+      const s = adult();
+      s.wellbeing = wellbeing;
+      for (let i = 0; i < n; i += 1) eatCoxinha(s, p);
+      return s;
+    };
+    for (const start of [0, 60, 99]) {
+      const two = eat(2, start);
+      const three = eat(3, start);
+      expect(three.wellbeing).toBe(Math.max(0, two.wellbeing - 3));
+      expect(three.log.at(-1)?.key).toBe('coxinha_dor');
+      expect(canTreat(three, p)).toBe('mes');
+      expect(eatCoxinha(three, p)).toBeNull();
+      three.cash = two.cash;
+      pass(two, 1);
+      pass(three, 1);
+      expect(three.wellbeing, `from ${start}`).toBe(two.wellbeing);
+      expect(three.flags.coxinhaDor).toBe(0);
+      expect(canTreat(three, p)).toBe('ok');
+    }
+  });
+
+  it('a save from when the limit was one a month counts the one already eaten', () => {
+    const s = adult();
+    s.flags.coxinhaMonth = s.month;
+    expect(eatCoxinha(s, p)).toBe(0);
+    expect(eatCoxinha(s, p)).toBe(-3);
   });
 
   it('is never bought on credit or from savings', () => {
@@ -119,11 +149,11 @@ describe('a coxinha once in a while', () => {
     while (!s.ended) {
       if (s.pending) choose(s, p, capivaraPolicy.choose(s, p, s.pending));
       else {
-        if (s.month % 4 === 1) eatCoxinha(s, p, true);
+        if (s.month % 4 === 1) for (let i = 0; i < 1 + (s.month % 3); i += 1) eatCoxinha(s, p, true);
         stepMonth(s, p);
       }
     }
-    expect(s.actions.some((a) => a.kind === 'coxinha')).toBe(true);
+    expect(s.log.some((l) => l.key === 'coxinha_dor')).toBe(true);
     const r = replay(s, p)!;
     expect(r.log).toEqual(s.log);
     expect([r.cash, r.history]).toEqual([s.cash, s.history]);
