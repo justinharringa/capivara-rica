@@ -888,6 +888,22 @@
       "source": "https://nossodireito.com/auxilio-doenca/auxilio-doenca-quem-paga-primeiros-15-dias",
       "status": "secondary",
       "note": "Two weeks of rest (15 of 30 days) cost a gig worker half the month. For a CLT worker or apprentice the employer pays the first 15 days of sick leave in full (Lei 8.213/1991 art. 60 par. 3, as cited on the page dated 03/06/2026), so the game charges them nothing"
+    },
+    "hobbyGuitarPrice": {
+      "value": 34500,
+      "unit": "centavos",
+      "asOf": "2026-12",
+      "source": "https://br.my-best.com/2445",
+      "status": "secondary",
+      "note": "Entry nylon or small acoustic guitar. my-best Brasil's 2026 list gives 'a partir de' prices: Waldman CLC-1 R$ 298,00, Harmonics GNA-111 R$ 305,76, Seven SV-27 R$ 339,00, Vogga VCA103N R$ 345,01, Giannini N-14 R$ 397,99, Giannini N6 R$ 434,84. Picked the Vogga, near the middle. The page shows no update date; read from a copy of 15/12/2026. [notes: docs/research/notes/verification-2026-11/hobbies.md]"
+    },
+    "hobbyDrawingPrice": {
+      "value": 6422,
+      "unit": "centavos",
+      "asOf": "2025-12",
+      "source": "https://www.procon.sp.gov.br/wp-content/uploads/2025/12/SOROCABA-2.pdf",
+      "status": "secondary",
+      "note": "Box of 24 coloured pencils (Faber-Castell Ecolápis aquarelável 120224G): average R$ 64,22, from R$ 51,50 to R$ 69,90, Procon-SP survey in Sorocaba, 15/12/2025. Paper is not included. [notes: docs/research/notes/verification-2026-11/hobbies.md]"
     }
   }
 }

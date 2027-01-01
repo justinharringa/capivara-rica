@@ -37,3 +37,18 @@ describe('the store while months are running', () => {
     throw new Error('no run was long enough');
   });
 });
+
+describe('the outcome card', () => {
+  it('never corrects which hobby the player took, nor the answer to Grandma', async () => {
+    for (const [stop, choice, ghost] of [['hobby', 'futebol', null], ['hobby', 'cozinha', 'cozinha'], ['domingo_vovo', 'sem_vovo', null], ['domingo_vovo', 'todo', 'todo']] as const) {
+      const g = new Game();
+      g.start(10, true);
+      while (g.state!.pending?.eventId !== stop) {
+        if (g.state!.pending) await g.choose(chooseByTags(g.state!.pending, ['capivara', 'capivara2']));
+        else await g.advance();
+      }
+      await g.choose(choice);
+      expect(g.lastOutcome!.ghostChoiceId, `${stop}/${choice}`).toBe(ghost);
+    }
+  });
+});

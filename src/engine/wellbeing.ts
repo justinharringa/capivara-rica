@@ -22,7 +22,7 @@ export const LOW_MONTHS_TO_STOP = 3;
 /** Saving at least this share of every surplus leaves nothing for the player. */
 export const TIGHT_SAVE_PCT = 0.8;
 
-export type WellbeingFactorId = 'estilo' | 'turma' | 'coxinha' | 'bico' | 'apoio' | 'reserva' | 'companhia' | 'aperto' | 'parcelas' | 'dupla' | 'vermelho' | 'nome' | 'apostas' | 'pais';
+export type WellbeingFactorId = 'estilo' | 'turma' | 'hobby' | 'vovo' | 'coxinha' | 'bico' | 'apoio' | 'reserva' | 'companhia' | 'aperto' | 'parcelas' | 'dupla' | 'vermelho' | 'nome' | 'apostas' | 'pais';
 export interface WellbeingFactor {
   id: WellbeingFactorId;
   delta: number;
@@ -30,9 +30,32 @@ export interface WellbeingFactor {
 
 /** `flags.habito`: what the player does with their free time. */
 export const HABIT = { nenhum: 0, turma: 1 } as const;
-/** Weekend gigs (`flags.bicoMeses` paid months left) put the habit on hold; it comes back when they end. */
+/** Weekend gigs (`flags.bicoMeses` paid months left) put the friends, the hobby and Grandma's lunch on hold; they come back when the gigs end. */
 export const BICO_MONTHS = 12;
 export const doesGigs = (s: GameState): boolean => (s.flags.bicoMeses ?? 0) > 0;
+
+/** `flags.hobby` is the position in this list plus one; 0 or absent means no hobby. */
+export const HOBBIES = ['futebol', 'violao', 'desenho', 'cozinha'] as const;
+export type HobbyId = (typeof HOBBIES)[number];
+export const hobbyOf = (s: GameState): HobbyId | null => HOBBIES[(s.flags.hobby ?? 0) - 1] ?? null;
+const HOBBY_START = 2;
+const HOBBY_GROWTH = 1.15;
+export const HOBBY_MAX = 6;
+/**
+ * Compound interest for happiness: each full year of practice adds to what the earlier years
+ * built, so the later years lift more than the first ones. Starting over starts from the bottom.
+ */
+export const hobbyLift = (months: number): number => Math.min(HOBBY_MAX, Math.round(HOBBY_START * HOBBY_GROWTH ** Math.floor(months / 12)));
+
+/** A month of practice (`flags.hobbyMeses`). Weekend gigs pause the count; nothing learned is lost. */
+export function practiceHobby(s: GameState): void {
+  const hobby = hobbyOf(s);
+  if (!hobby || doesGigs(s)) return;
+  const months = s.flags.hobbyMeses ?? 0;
+  s.flags.hobbyMeses = months + 1;
+  const pontos = hobbyLift(months + 1);
+  if (pontos > hobbyLift(months)) log(s, 'good', 'hobby_cresceu', { hobby, pontos });
+}
 
 /** Everything moving the target away from the base right now, for the engine and for the screen. */
 export function wellbeingFactors(s: GameState, p: Params): WellbeingFactor[] {
@@ -41,6 +64,8 @@ export function wellbeingFactors(s: GameState, p: Params): WellbeingFactor[] {
     if (delta !== 0) out.push({ id, delta });
   };
   add('turma', s.flags.habito === HABIT.turma && !doesGigs(s) ? 8 : 0);
+  add('hobby', hobbyOf(s) && !doesGigs(s) ? hobbyLift(s.flags.hobbyMeses ?? 0) : 0);
+  add('vovo', s.flags.vovo && !doesGigs(s) ? 3 : 0);
   // Once a week is a small party. Every day is routine, so the daily cantina moves nothing.
   add('coxinha', hasFridayTreat(s) ? 3 : 0);
   add('apoio', s.month < (s.flags.apoioAte ?? 0) ? 6 : 0);

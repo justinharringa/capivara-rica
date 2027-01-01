@@ -159,6 +159,8 @@ export class Game {
     // Only a tagged choice is the Capivara's; chooseByTags' first-choice fallback is for the
     // ghost run, not for attributing an arbitrary option (often the credit one) to it.
     const ghostChoice = (stop.choices.find((c) => c.tags.includes('capivara')) ?? stop.choices.find((c) => c.tags.includes('capivara2')))?.id ?? null;
+    // Which hobby, and whether there is a grandmother to visit, are not for the Capivara to correct.
+    const personal = stop.eventId === 'hobby' || stop.eventId === 'domingo_vovo';
     choose(s, params, choiceId);
     const after = snapshot(s);
     this.lastOutcome = {
@@ -170,7 +172,7 @@ export class Game {
       debt: after.debt - before.debt,
       committed: after.committed - before.committed,
       wellbeing: after.wellbeing - before.wellbeing,
-      ghostChoiceId: ghostChoice,
+      ghostChoiceId: personal && ghostChoice !== choiceId ? null : ghostChoice,
       sameAsGhost: ghostChoice === choiceId,
     };
     this.touch(s);

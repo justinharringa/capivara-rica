@@ -19,19 +19,21 @@ export const strings = stringsJson as unknown as {
     chapters: Dict;
     bfItems: Dict;
     wbFactors: Dict;
+    hobbies: Dict;
   };
   log: Dict;
   help: Dict;
 };
 
 /** Vars that are plain numbers, not centavos. Everything else numeric is money. */
-const NON_MONEY = new Set(['idade', 'chance', 'meses', 'anos', 'comprometido', 'guardando', 'minimo', 'start', 'capitulo', 'capitulos', 'aliquota', 'premio', 'bemEstar', 'taxa']);
+const NON_MONEY = new Set(['idade', 'chance', 'meses', 'anos', 'comprometido', 'guardando', 'minimo', 'start', 'capitulo', 'capitulos', 'aliquota', 'premio', 'bemEstar', 'taxa', 'pontos']);
 
 /** String vars that are keys into a strings.app table rather than literal text. */
 const STRING_TABLES: Record<string, Dict> = {
   cargo: strings.app.jobs,
   onde: strings.app,
   item: strings.app.bfItems,
+  hobby: strings.app.hobbies,
   titulo: strings.app.chapters,
   anterior: strings.app.chapters,
 };

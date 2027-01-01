@@ -714,13 +714,104 @@
       },
       "bico": {
         "label": "Pegar bicos no fim de semana",
-        "detail": "{bico} a mais por mês, durante um ano, sem folga e sem turma",
-        "result": "Entra dinheiro todo mês, por um ano. Nesse ano a turma fica pra depois, e seu bem-estar vai cair aos poucos."
+        "detail": "{bico} a mais por mês, durante um ano, sem folga, sem turma e sem hobby",
+        "result": "Entra dinheiro todo mês, por um ano. Nesse ano a turma, o hobby e os domingos ficam pra depois, e seu bem-estar vai cair aos poucos."
       },
       "nada": {
         "label": "Deixar rolar",
         "detail": "O celular decide",
         "result": "As horas passaram. Ninguém lembra direito como."
+      }
+    }
+  },
+  "domingo_vovo": {
+    "title": "Domingo na vovó",
+    "body": "Sua avó ligou: \"Domingo tem macarrão com frango. Vem?\" Ela pergunta toda semana.",
+    "capi": "Lá em casa o almoço é capim, e mesmo assim ninguém falta. O melhor não é a comida, é a mesa cheia.",
+    "choices": {
+      "todo": {
+        "label": "Almoçar lá todo domingo",
+        "detail": "De graça, e ainda tem marmita",
+        "result": "Virou tradição. Puxa seu bem-estar pra cima todo mês, sem gastar nada."
+      },
+      "as_vezes": {
+        "label": "Ir de vez em quando",
+        "detail": "Quando der",
+        "result": "O almoço foi ótimo, e a alegria vai passando. O que fica é o que se repete."
+      },
+      "nao": {
+        "label": "Hoje não",
+        "detail": "Ela vai chamar de novo",
+        "result": "Vovó entendeu. Ela guardou um potinho pra você."
+      },
+      "sem_vovo": {
+        "label": "Não tenho como ir",
+        "detail": "O jogo não pergunta mais",
+        "result": "Tudo bem. Mesa cheia também se faz com amigo, vizinho, com quem você gosta."
+      }
+    }
+  },
+  "hobby": {
+    "title": "Um hobby só seu",
+    "body": "Dá vontade de aprender alguma coisa, sem nota e sem chefe. Por onde você começa?",
+    "capi": "Eu cozinho. Meu primeiro bolo virou tijolo. Hobby é igual a juros: no começo parece pouco, e os anos fazem o resto.",
+    "choices": {
+      "futebol": {
+        "label": "Futebol",
+        "detail": "De graça: a quadra é pública e alguém sempre tem bola",
+        "result": "Você entrou no time. Já puxa seu bem-estar em +2, e essa força cresce com os anos."
+      },
+      "violao": {
+        "label": "Violão",
+        "detail": "{violao}, uma vez só",
+        "result": "Três acordes e o dedo doendo. Já puxa seu bem-estar em +2, e essa força cresce com os anos."
+      },
+      "desenho": {
+        "label": "Desenho",
+        "detail": "{desenho} numa caixa de 24 lápis de cor, uma vez só",
+        "result": "O primeiro desenho era um cachorro. Ou uma mesa. Já puxa seu bem-estar em +2, e essa força cresce com os anos."
+      },
+      "cozinha": {
+        "label": "Cozinhar",
+        "detail": "De graça: com o que já tem em casa",
+        "result": "O primeiro arroz queimou, o segundo não. Já puxa seu bem-estar em +2, e essa força cresce com os anos."
+      },
+      "nada": {
+        "label": "Agora não",
+        "detail": "O jogo pergunta de novo daqui a uns anos",
+        "result": "Tudo bem. Só lembra que o hobby que começa antes tem mais anos pra crescer."
+      }
+    }
+  },
+  "hobby_novo": {
+    "title": "Trocar de hobby?",
+    "body": "Você já tem {anos} anos de prática no seu hobby: {hobby}. Hoje ele dá +{pontos} de bem-estar. Um amigo te chamou pra experimentar outra coisa.",
+    "capi": "Novidade é gostosa, e recomeçar também vale. Mas o que eu cozinho hoje levou anos. Os próximos anos rendem mais que os primeiros.",
+    "choices": {
+      "continuar": {
+        "label": "Continuar no meu",
+        "detail": "Os +{pontos} ficam, e seguem crescendo",
+        "result": "Você ficou. Os anos de prática continuam rendendo, e cada vez mais."
+      },
+      "futebol": {
+        "label": "Trocar por futebol",
+        "detail": "De graça. A prática recomeça do +2",
+        "result": "A novidade animou na hora, e esse ânimo passa. O hábito recomeça do +2 e volta a crescer com os anos."
+      },
+      "violao": {
+        "label": "Trocar por violão",
+        "detail": "{violao}, uma vez só. A prática recomeça do +2",
+        "result": "A novidade animou na hora, e esse ânimo passa. O hábito recomeça do +2 e volta a crescer com os anos."
+      },
+      "desenho": {
+        "label": "Trocar por desenho",
+        "detail": "{desenho} em lápis de cor. A prática recomeça do +2",
+        "result": "A novidade animou na hora, e esse ânimo passa. O hábito recomeça do +2 e volta a crescer com os anos."
+      },
+      "cozinha": {
+        "label": "Trocar por cozinhar",
+        "detail": "De graça. A prática recomeça do +2",
+        "result": "A novidade animou na hora, e esse ânimo passa. O hábito recomeça do +2 e volta a crescer com os anos."
       }
     }
   },

@@ -28,7 +28,7 @@ import {
   fridayTreatCost,
 } from './sim';
 import { chapterOf, CHAPTERS } from './state';
-import { BICO_MONTHS, HABIT, LOW_MONTHS_TO_STOP, averageWellbeing, isExhausted } from './wellbeing';
+import { BICO_MONTHS, HABIT, HOBBIES, LOW_MONTHS_TO_STOP, averageWellbeing, doesGigs, hobbyLift, hobbyOf, isExhausted, type HobbyId } from './wellbeing';
 import { annualToMonthly, futureValueOfSeries } from './money';
 
 export interface EventContext {
@@ -143,6 +143,28 @@ function buyPhoneChoices(prefix: string): ChoiceDef[] {
       },
     },
   ];
+}
+
+/** A player who said no to a hobby or to Grandma's lunch is asked again after this many months. */
+const ASK_AGAIN_MONTHS = 60;
+const askable = (s: GameState, lastAsked: number | undefined): boolean => lastAsked === undefined || s.month - lastAsked >= ASK_AGAIN_MONTHS;
+
+/** Football and cooking start with what is already at home; the other two cost something once. */
+const hobbyVars = ({ s, p }: EventContext): Vars => ({ violao: priced(s, p.hobbyGuitarPrice), desenho: priced(s, p.hobbyDrawingPrice) });
+
+/** One choice per hobby other than the current one. `bump` is the novelty, which fades. */
+function hobbyChoices(bump: number, tags: Partial<Record<HobbyId, string[]>> = {}): ChoiceDef[] {
+  return HOBBIES.map((id, i) => ({
+    id,
+    tags: tags[id],
+    available: ({ s, p }, v) => hobbyOf(s) !== id && spendable(s, p) >= Number(v[id] ?? 0),
+    apply: ({ s, p }, v) => {
+      trySpend(s, p, Number(v[id] ?? 0));
+      s.flags.hobby = i + 1;
+      s.flags.hobbyMeses = 0;
+      bumpWellbeing(s, bump);
+    },
+  }));
 }
 
 const phoneVars = (c: EventContext): Vars => {
@@ -1048,6 +1070,54 @@ export const EVENTS: EventDef[] = [
         },
       },
     ],
+  },
+  {
+    // Free, and a habit rather than a treat. Idle, like the two hobby stops below: asking about
+    // free time never pushes an emergency or a job offer aside. None of the three comes during a year
+    // of weekend gigs, when its lift would be on hold and its text untrue.
+    id: 'domingo_vovo',
+    kind: 'idle',
+    eligible: ({ s }) => s.month >= 2 && !s.flags.vovo && !s.flags.semVovo && !doesGigs(s) && askable(s, s.flags.vovoMonth),
+    choices: [
+      {
+        id: 'todo',
+        tags: ['capivara'],
+        apply: ({ s }) => {
+          s.flags.vovo = 1;
+          bumpWellbeing(s, 2);
+        },
+      },
+      {
+        id: 'as_vezes',
+        apply: ({ s }) => {
+          s.flags.vovoMonth = s.month;
+          bumpWellbeing(s, 2);
+        },
+      },
+      { id: 'nao', tags: ['nada'], apply: ({ s }) => (s.flags.vovoMonth = s.month) },
+      // Not everyone has a grandmother, or has her nearby: a way out that is never asked about again.
+      { id: 'sem_vovo', apply: ({ s }) => (s.flags.semVovo = 1) },
+    ],
+  },
+  {
+    id: 'hobby',
+    kind: 'idle',
+    // Some months in, so a child who saves can afford the guitar.
+    eligible: ({ s }) => s.month >= 8 && !hobbyOf(s) && !doesGigs(s) && askable(s, s.flags.hobbyMonth),
+    vars: hobbyVars,
+    choices: [
+      ...hobbyChoices(2, { cozinha: ['capivara'] }),
+      { id: 'nada', tags: ['nada'], apply: ({ s }) => (s.flags.hobbyMonth = s.month) },
+    ],
+  },
+  {
+    // Three years in, something new calls: a bigger lift today against what the years built.
+    id: 'hobby_novo',
+    kind: 'idle',
+    once: true,
+    eligible: ({ s }) => !!hobbyOf(s) && !doesGigs(s) && (s.flags.hobbyMeses ?? 0) >= 36,
+    vars: (c) => ({ ...hobbyVars(c), hobby: hobbyOf(c.s) ?? '', anos: Math.floor((c.s.flags.hobbyMeses ?? 0) / 12), pontos: hobbyLift(c.s.flags.hobbyMeses ?? 0), inicio: hobbyLift(0) }),
+    choices: [{ id: 'continuar', tags: ['capivara'], apply: () => {} }, ...hobbyChoices(4)],
   },
   {
     // The adult version of the lunch question, for a life that has no Friday treat yet.

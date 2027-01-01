@@ -12,7 +12,7 @@
   import Outcome from './Outcome.svelte';
   import Stat from './Stat.svelte';
   import MoveMoney from './MoveMoney.svelte';
-  import { WELLBEING_HIGH, WELLBEING_LOW, isExhausted, wellbeingFactors, wellbeingTarget } from '$engine/wellbeing';
+  import { WELLBEING_HIGH, WELLBEING_LOW, hobbyOf, isExhausted, wellbeingFactors, wellbeingTarget } from '$engine/wellbeing';
   import { seen, markSeen } from '$lib/seen';
   import { soundEnabled, setSoundEnabled, playTick } from '$lib/sound';
   import { untrack } from 'svelte';
@@ -29,6 +29,7 @@
   // The accessories follow the money; the face follows how the player is doing.
   const mood = $derived(isNegativado(s) || comp >= params.comprometimentoRed || isExhausted(s) || s.flags.coxinhaDor ? 'worried' : s.wellbeing >= WELLBEING_HIGH ? 'happy' : 'calm');
   const factors = $derived(wellbeingFactors(s, params));
+  const hobby = $derived(hobbyOf(s));
   const wbGap = $derived(wellbeingTarget(s, params) - s.wellbeing);
   const ghostWb = $derived(game.ghostNow()?.wellbeing ?? null);
   // Three sheets: child to 14, teen to 18, adult after (the game's own isAdult boundary).
@@ -119,7 +120,7 @@
 {#snippet wellbeingLine()}
   <p class="lastmonth small muted">
     <strong>{ui('wbTitle')}</strong> ({wbGap > 0 ? ui('wbUp') : wbGap < 0 ? ui('wbDown') : ui('wbSteady')}):
-    {#each factors as f, i (f.id)}{i ? ' · ' : ''}<span class:good={f.delta > 0} class:bad={f.delta < 0}>{f.delta > 0 ? '+' : '−'}{Math.abs(f.delta)} {strings.app.wbFactors[f.id]}</span>{:else}{ui('wbNone')}{/each}
+    {#each factors as f, i (f.id)}{i ? ' · ' : ''}<span class:good={f.delta > 0} class:bad={f.delta < 0}>{f.delta > 0 ? '+' : '−'}{Math.abs(f.delta)} {strings.app.wbFactors[f.id]}{f.id === 'hobby' && hobby ? ` (${strings.app.hobbies[hobby]})` : ''}</span>{:else}{ui('wbNone')}{/each}
     {#if s.wellbeing + (s.flags.coxinhaDor ?? 0) < WELLBEING_LOW}<br /><span class="bad">{ui('wbLow')}</span>{/if}
   </p>
 {/snippet}
