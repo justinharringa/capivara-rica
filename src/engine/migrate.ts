@@ -82,7 +82,8 @@ const MIGRATIONS: Record<number, (s: Loose, p: Params) => Loose> = {
     return s;
   },
   // v4 -> v5 (2027-01-01): bets cost what they cost in real life. Losses so far become the base of
-  // the two figures on the end screen (past inflation and yield are unknown, so both start equal),
+  // the two figures on the end screen (past inflation and yield are unknown, so both start equal in
+  // reais of today, which errs low),
   // and an open "Olha o extrato" gains the vars its new text uses.
   4: (s, p) => {
     s.version = 5;

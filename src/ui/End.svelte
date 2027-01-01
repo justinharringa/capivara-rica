@@ -122,7 +122,7 @@
     <div class="stat"><div class="label">{ui('endInterestPaid')}</div><div class="value" class:bad={s.stats.interestPaid > 0}>{formatBRL(s.stats.interestPaid)}</div></div>
   </div>
   {#if s.flags.betsLostReal}
-    <div class="stat">
+    <div class="stat bets">
       <div class="label">{ui('endBets')}</div>
       <div class="value bad">{formatBRL(s.flags.betsLostReal)}</div>
       {#if betsInCdb > s.flags.betsLostReal}<div class="small muted">{t(ui('endBetsCdb'), { seria: betsInCdb })}</div>{/if}
@@ -216,6 +216,9 @@
   }
   .big {
     font-size: 1.25rem;
+  }
+  .bets {
+    margin: 10px 0;
   }
   .coda {
     border-color: var(--brand);

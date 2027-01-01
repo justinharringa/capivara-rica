@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { brParams } from './testParams';
 import { choose, newGame, runWithPolicy, score, setStanding, stepMonth, type Policy } from './sim';
+import { EVENTS } from './events';
 import { capivaraPolicy } from './policies';
 import { migrateSave } from './migrate';
 import { costliestDecisions, replay } from './review';
@@ -121,6 +122,21 @@ describe('a monthly bet costs what it costs in real life', () => {
     expect(s.flags.betsLostTotal!).toBeGreaterThan(s.flags.betsLostReal! * 1.02);
   });
 
+  it('after two refusals the talk comes every two years, and stopping starts the count again', () => {
+    const s = life(18);
+    const ok = () => EVENTS.find((e) => e.id === 'parar_apostas')!.eligible({ s, p });
+    Object.assign(s.flags, { betsMonths: 20, apostasMonth: 10, apostasSeguiu: 1 });
+    s.month = 22;
+    expect(ok()).toBe(true);
+    s.flags.apostasSeguiu = 2;
+    expect(ok()).toBe(false);
+    s.month = 34;
+    expect(ok()).toBe(true);
+    setStanding(s, { bets: 0 });
+    months(s, 1);
+    expect([s.flags.betsMonths, s.flags.betsNoted, s.flags.apostasSeguiu]).toEqual([0, 0, 0]);
+  });
+
   it('a month without money is not a month of betting', () => {
     const s = life(18);
     s.cash = -5000000;
@@ -134,10 +150,11 @@ describe('a monthly bet costs what it costs in real life', () => {
     const s = life(18);
     (s as { version: number }).version = 4;
     s.flags.betsLostTotal = 50000;
+    s.macro.priceIndex = 1.25;
     s.pending = { eventId: 'parar_apostas', choices: [{ id: 'parar', tags: [] }], vars: { perdido: 50000 } };
     const m = migrateSave(s, p)!;
     expect(m.flags.betsForgone).toBe(50000);
-    expect(m.flags.betsLostReal).toBe(50000);
+    expect(m.flags.betsLostReal).toBe(40000);
     expect(m.pending!.vars).toEqual({ perdido: 50000, aposta: p.betsStake, perda: Math.round(p.betsStake * p.betsExpectedLoss) });
   });
 });

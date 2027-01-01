@@ -2,7 +2,7 @@
   import { game, params } from '$lib/game.svelte';
   import { ui, strings, events, t } from '$lib/content';
   import { formatBRL } from '$engine/money';
-  import { netWorth, monthlyIncome, comprometimento, debtTotal } from '$engine/sim';
+  import { netWorth, monthlyIncome, comprometimento, debtTotal, canTreat, treatCost, treatMood } from '$engine/sim';
   import { savedTotal } from '$engine/investments';
   import { capRoom } from '$engine/card';
   import { isNegativado, chapterOf, CHAPTERS } from '$engine/state';
@@ -39,6 +39,18 @@
   const chapterPct = $derived(Math.round(((s.ageMonths - chapterFrom) / (chapter.toAge * 12 - chapterFrom)) * 100));
   const lm = $derived(s.lastMonth);
   let moveOpen = $state(false);
+  const treat = $derived(canTreat(s, params));
+  // What the last coxinha did, shown only in the month it was eaten.
+  let treatLift = $state<number | null>(null);
+  const treatNote = $derived.by(() => {
+    if (treat === 'dinheiro') return 'coxinhaSemDinheiro';
+    if (treat === 'mes') return treatLift === null ? 'coxinhaMes' : treatLift > 0 ? 'coxinhaBoa' : 'coxinhaRotina';
+    return { novidade: 'coxinhaVai', cedo: 'coxinhaCedo', sempre: 'coxinhaSempre' }[treatMood(s)];
+  });
+  const treatOff = $derived(treat !== 'ok' || game.busy);
+  function eat() {
+    if (!treatOff) treatLift = game.eatCoxinha();
+  }
   // One-time guide on the first Play screen of this device; dismissed with one tap.
   let showGuide = $state(!seen('guide'));
   function dismissGuide() {
@@ -102,6 +114,12 @@
   </p>
 {/snippet}
 
+{#snippet treatAction()}
+  <!-- aria-disabled, not disabled: the button turns itself off and must keep the keyboard focus. -->
+  <button type="button" aria-disabled={treatOff} onclick={eat}>{t(ui('coxinhaComer'), { valor: treatCost(s, params) })}</button>
+  <span class="small muted" role="status">{ui(treatNote)}</span>
+{/snippet}
+
 <div class="container">
   <header class="row top">
     <span class="capi-wrap" class:hop={ticking}>
@@ -152,7 +170,8 @@
     <Stat id="debt" label={ui('debt')} valueClass={debtTotal(s) > 0 ? 'bad' : ''}>{formatBRL(debtTotal(s))}</Stat>
     <Stat id="income" label={ui('income')}>{formatBRL(income)}</Stat>
     <Stat id="committed" label={ui('committed')} valueClass={compClass}>{Math.round(comp * 100)}% <span class="small">({compLabel})</span></Stat>
-    <Stat id="wellbeing" label={ui('wellbeing')}>
+    <!-- Not while a stop is open: it would push the choices further down. -->
+    <Stat id="wellbeing" label={ui('wellbeing')} action={s.pending ? undefined : treatAction}>
       <meter min="0" max="100" low="40" high="68" optimum="80" value={s.wellbeing} aria-label={ui('wellbeing')}>{s.wellbeing}</meter> {s.wellbeing}
       {#if ghostWb !== null}<br /><span class="small muted">{t(ui('wbGhost'), { bemEstar: ghostWb })}</span>{/if}
     </Stat>
