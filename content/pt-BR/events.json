@@ -37,7 +37,7 @@
       "sexta": {
         "label": "De casa, e coxinha na sexta",
         "detail": "{sexta} por mês, com suco",
-        "result": "Toda sexta tem coxinha. Custa pouco e puxa seu bem-estar pra cima todo mês."
+        "result": "Toda sexta tem coxinha. Custa bem menos que a cantina todo dia, e puxa seu bem-estar pra cima todo mês."
       },
       "casa": {
         "label": "Levar de casa",
@@ -726,7 +726,7 @@
   "coxinha": {
     "title": "Sexta tem coxinha?",
     "body": "Fim do expediente, e a padaria da esquina acabou de fritar. Uma coxinha com suco toda sexta dá {sexta} por mês.",
-    "capi": "Eu guardo dinheiro todo mês e como coxinha toda sexta. Cabe nos dois, porque é uma por semana.",
+    "capi": "Eu guardo dinheiro todo mês e como coxinha toda sexta. Dá pra fazer os dois, porque é uma por semana.",
     "choices": {
       "sexta": {
         "label": "Coxinha toda sexta",

@@ -223,7 +223,7 @@
       "asOf": "2026-04",
       "source": "https://www.ufmg.br/dlo/arquivo/dfc/Contratos/013_2025_LCA/013_2025_01apost.pdf",
       "status": "secondary",
-      "note": "No São Paulo school-cantina list was found. Proxy: the UFMG engineering-school cantina contract price list readjusted 23/04/2026 has pão de queijo R$ 3,05, coxinha R$ 5,44, juice box R$ 4,46, soda can R$ 5,44, so salgado plus drink is R$ 7,51 to R$ 10,90; R$ 9 sits in that range. Raised from R$ 4: 20 days at R$ 9 is R$ 180, above a R$ 100 mesada, which is the intended dilemma. [notes: docs/research/notes/verification-2026-11/household.md]"
+      "note": "No São Paulo school-cantina list was found. Proxy: the UFMG engineering-school cantina contract price list readjusted 23/04/2026 has pão de queijo R$ 3,05, coxinha R$ 5,44, juice box R$ 4,46, soda can R$ 5,44, so salgado plus drink is R$ 7,51 to R$ 10,90; R$ 9 sits in that range. The Friday coxinha and drink, at school and for adults, uses the same figure as an approximation. Raised from R$ 4: 20 days at R$ 9 is R$ 180, above a R$ 100 mesada, which is the intended dilemma. [notes: docs/research/notes/verification-2026-11/household.md]"
     },
     "schoolDaysPerMonth": {
       "value": 20,

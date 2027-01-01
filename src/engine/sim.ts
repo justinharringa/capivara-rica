@@ -399,6 +399,9 @@ export function stepMonth(s: GameState, p: Params): void {
 
   // 1. Income.
   const income = monthlyIncome(s, p);
+  // Priced before the pay lands: whether the Friday treat is on hold depends on the balance the
+  // player was looking at, not on the few days a salary keeps an overdrawn account positive.
+  const costs = monthlyFixedCosts(s, p);
   s.cash += income;
   summary.income = income;
   if (s.career.job !== 'nenhum') s.career.monthsInJob += 1;
@@ -423,7 +426,6 @@ export function stepMonth(s: GameState, p: Params): void {
   }
 
   // 2. Compulsory costs.
-  const costs = monthlyFixedCosts(s, p);
   s.cash -= costs;
   summary.costs = costs;
   s.stats.leisureSpent += leisureCost(s, p);

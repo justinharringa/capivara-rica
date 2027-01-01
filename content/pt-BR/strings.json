@@ -32,10 +32,11 @@
     "lanche": "Lanche",
     "lancheCompra": "Cantina",
     "lancheCasa": "De casa",
-    "lancheSexta": "De casa + coxinha na sexta",
+    "lancheSexta": "Coxinha na sexta",
     "coxinha": "Coxinha de sexta",
     "coxinhaSim": "Toda sexta",
-    "coxinhaNao": "Não, obrigado",
+    "coxinhaNao": "Agora não",
+    "coxinhaPausa": "Em pausa: sua conta está no vermelho.",
     "bets": "Apostas",
     "stopBets": "Parar de apostar",
     "cofrinho": "Cofrinho (0%)",
@@ -282,7 +283,7 @@
     "saveInto": "Cofrinho rende zero. Poupança rende pouco e não paga imposto. Tesouro Selic e CDB rendem a Selic/CDI, com imposto sobre o ganho no resgate.",
     "lifestyle": "Rolê, roupa, transporte: um gasto todo mês pra quem tem salário. Folgado custa mais e deixa você mais feliz; econômico, o contrário.",
     "cardPolicy": "Pagar tudo custa zero. Pagar o mínimo joga o resto no rotativo, uns 15% ao mês. Parcelar custa menos, mas ainda é juro.",
-    "lanche": "Comprar na cantina custa todo dia letivo. Levar de casa não custa nada. Coxinha só na sexta custa pouco e puxa seu bem-estar pra cima.",
+    "lanche": "Comprar na cantina custa todo dia letivo. Levar de casa não custa nada. Coxinha só na sexta custa um quinto da cantina e puxa seu bem-estar pra cima. Todo dia vira rotina e não muda nada.",
     "coxinha": "Uma coxinha com suco por semana. Custa pouco por mês e puxa seu bem-estar pra cima. Com a conta no vermelho, ela espera.",
     "fgts": "Os 8% que o patrão deposita todo mês numa conta no seu nome (2% para aprendiz). Fica travado: só sai se você for demitido sem justa causa, com 40% a mais. Conta no patrimônio."
   }

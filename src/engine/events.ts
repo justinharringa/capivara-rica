@@ -1046,7 +1046,7 @@ export const EVENTS: EventDef[] = [
     id: 'coxinha',
     kind: 'scheduled',
     once: true,
-    eligible: ({ s }) => isAdult(s) && s.month >= 4 && s.career.job !== 'nenhum' && s.cash >= 0 && s.standing.lanche !== 'sexta',
+    eligible: ({ s }) => isAdult(s) && s.month >= 7 && s.career.job !== 'nenhum' && s.cash >= 0 && s.standing.lanche !== 'sexta',
     vars: ({ s, p }) => ({ sexta: fridayTreatCost(s, p) }),
     choices: [
       { id: 'sexta', tags: ['capivara'], apply: ({ s }) => setStanding(s, { lanche: 'sexta' }) },

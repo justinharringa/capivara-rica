@@ -3,6 +3,7 @@ import { brParams } from './testParams';
 import { canCommit, newGame, monthlyFixedCosts, monthlyIncome, stepMonth, choose, runWithPolicy, score, setStanding } from './sim';
 import { capivaraPolicy, chooseByTags } from './policies';
 import { netPay } from './career';
+import { costliestDecisions } from './review';
 import { EVENTS } from './events';
 import { deposit, accrueInvestments } from './investments';
 import { growthSplit, futureValueOfSeries } from './money';
@@ -166,6 +167,50 @@ describe('wellbeing follows how the player lives', () => {
     expect(ids(s)).not.toContain('coxinha');
     s.cash = 0;
     expect(ids(s)).toContain('coxinha');
+    // A whole month: the salary makes the account positive for a moment, and still no charge.
+    const month = (lanche: 'sexta' | 'casa', cash: number): GameState => {
+      const m = adult();
+      m.career.job = 'atendente';
+      m.career.salary = 200000;
+      setStanding(m, { lanche });
+      m.cash = cash;
+      stepMonth(m, p);
+      return m;
+    };
+    expect(month('sexta', -100000).lastMonth!.costs).toBe(month('casa', -100000).lastMonth!.costs);
+    expect(month('sexta', 100000).lastMonth!.costs - month('casa', 100000).lastMonth!.costs).toBe((p.lanchePrice * p.schoolDaysPerMonth) / 5);
+  });
+
+  it('an adult is offered the coxinha once settled: employed, not in the red, and without one already', () => {
+    const s = adult();
+    s.career.job = 'atendente';
+    const offered = () => ev('coxinha').eligible({ s, p });
+    expect(offered()).toBe(false);
+    s.month = 7;
+    expect(offered()).toBe(true);
+    s.cash = -1;
+    expect(offered()).toBe(false);
+    s.cash = 0;
+    s.career.job = 'nenhum';
+    expect(offered()).toBe(false);
+    s.career.job = 'atendente';
+    setStanding(s, { lanche: 'sexta' });
+    expect(offered()).toBe(false);
+  });
+
+  it('the exhaustion stop waits 25 months, so it does not fall in step with the yearly review', () => {
+    const s = adult();
+    s.flags.mesesExausto = LOW_MONTHS_TO_STOP;
+    s.flags.esgotamentoMonth = 1;
+    s.month = 25;
+    expect(ev('esgotamento').eligible({ s, p })).toBe(false);
+    s.month = 26;
+    expect(ev('esgotamento').eligible({ s, p })).toBe(true);
+  });
+
+  it('the end review never blames a packed lunch', () => {
+    const s = runWithPolicy({ seed: 11, startAge: 10 }, p, { onStart: capivaraPolicy.onStart, choose: (x, pp, stop) => (stop.eventId === 'lanche' ? 'casa' : stop.eventId === 'coxinha' ? 'nao' : capivaraPolicy.choose(x, pp, stop)) });
+    expect(costliestDecisions(s, p, capivaraPolicy)).toEqual([]);
   });
 
   it('the Capivara eats her Friday coxinha all her life, and is asked about it exactly once', () => {

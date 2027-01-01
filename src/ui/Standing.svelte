@@ -4,7 +4,7 @@
   import { isAdult, LIFESTYLES } from '$engine/state';
   import type { SaveTarget, CardPolicy, Lifestyle } from '$engine/state';
   import { formatBRL } from '$engine/money';
-  import { fridayTreatCost, leisureCost } from '$engine/sim';
+  import { fridayTreatCost, hasFridayTreat, leisureCost } from '$engine/sim';
   import { t, strings } from '$lib/content';
   import Help from './Help.svelte';
 
@@ -72,6 +72,7 @@
           <option value="sexta">{ui('coxinhaSim')} ({formatBRL(fridayTreatCost(s, params))}/mês)</option>
           <option value="casa">{ui('coxinhaNao')}</option>
         </select>
+        {#if s.standing.lanche === 'sexta' && !hasFridayTreat(s)}<span class="small muted">{ui('coxinhaPausa')}</span>{/if}
       </label>
     {/if}
     {#if s.standing.bets > 0}
@@ -90,11 +91,18 @@
   }
   .form {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
     margin-top: 12px;
   }
   label {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 4px;
+  }
+  /* A select is as wide as its longest option unless told otherwise, and pushes the page sideways. */
+  select {
+    width: 100%;
+    min-width: 0;
   }
 </style>
