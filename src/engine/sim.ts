@@ -401,6 +401,11 @@ export function stepMonth(s: GameState, p: Params): void {
   s.ageMonths += 1;
   s.calendarMonth = (s.calendarMonth + 1) % 12;
   if (s.calendarMonth === 0) yearlyMacro(s, p);
+  // Last month's tummy ache is over.
+  if (s.flags.coxinhaDor) {
+    bumpWellbeing(s, s.flags.coxinhaDor);
+    s.flags.coxinhaDor = 0;
+  }
   const summary: MonthSummary = {
     month: s.month,
     income: 0,
@@ -746,12 +751,18 @@ export function depositSavings(s: GameState, amount: Centavos, record = false): 
 /** A one-off coxinha lifts only when it is a novelty: this many months after the last one. */
 export const TREAT_NOVELTY_MONTHS = 3;
 export const TREAT_LIFT = 2;
+/** The last one-off of a month is one too many: a tummy ache that is gone the next month. */
+export const TREATS_A_MONTH = 3;
+export const TREAT_ACHE = 3;
 
 export const treatCost = (s: GameState, p: Params): Centavos => priced(s, p.lanchePrice);
 
-/** One a month, paid from the account: never from savings and never on credit. */
+/** One-offs eaten this month. Saves from when the limit was one have the month but no count. */
+export const treatsThisMonth = (s: GameState): number => (s.flags.coxinhaMonth === s.month ? (s.flags.coxinhaQtd ?? 1) : 0);
+
+/** Up to three a month, paid from the account: never from savings and never on credit. */
 export function canTreat(s: GameState, p: Params): 'ok' | 'mes' | 'dinheiro' {
-  if (s.flags.coxinhaMonth === s.month) return 'mes';
+  if (treatsThisMonth(s) >= TREATS_A_MONTH) return 'mes';
   return s.cash >= treatCost(s, p) ? 'ok' : 'dinheiro';
 }
 
@@ -765,19 +776,26 @@ export function treatMood(s: GameState): 'novidade' | 'sempre' | 'cedo' {
 /**
  * A coxinha because the player felt like one. Its lift wears off on top of the usual drift
  * (`coxinhaSobra`, in driftWellbeing), so it cannot keep another boost alive: small and cheap, it
- * must not do the work of a habit. Returns the lift, or null when it did not happen.
+ * must not do the work of a habit. The third in a month gives a tummy ache (`coxinhaDor`, given
+ * back by stepMonth). Returns the change in wellbeing, or null when it did not happen.
  */
 export function eatCoxinha(s: GameState, p: Params, record = false): number | null {
   if (s.ended || canTreat(s, p) !== 'ok') return null;
   if (record) s.actions.push({ kind: 'coxinha', month: s.month });
   const valor = treatCost(s, p);
-  const lift = treatMood(s) === 'novidade' ? TREAT_LIFT : 0;
+  const count = treatsThisMonth(s) + 1;
+  const ache = count === TREATS_A_MONTH;
+  const change = ache ? -TREAT_ACHE : treatMood(s) === 'novidade' ? TREAT_LIFT : 0;
+  const before = s.wellbeing;
   s.cash -= valor;
   s.flags.coxinhaMonth = s.month;
-  bumpWellbeing(s, lift);
-  if (lift > 0) s.flags.coxinhaSobra = lift;
-  log(s, 'info', lift > 0 ? 'coxinha' : 'coxinha_rotina', { valor });
-  return lift;
+  s.flags.coxinhaQtd = count;
+  bumpWellbeing(s, change);
+  // What really moved: near 0 or 100 it is less than the nominal change.
+  if (ache) s.flags.coxinhaDor = before - s.wellbeing;
+  else if (change > 0) s.flags.coxinhaSobra = s.wellbeing - before;
+  log(s, 'info', ache ? 'coxinha_dor' : change > 0 ? 'coxinha' : 'coxinha_rotina', { valor });
+  return change;
 }
 
 /** What a withdrawal would do: the cofrinho and poupança pay no IR; Tesouro and CDB do. */
