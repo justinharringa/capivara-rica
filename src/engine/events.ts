@@ -48,7 +48,8 @@ export interface ChoiceDef {
 
 export interface EventDef {
   id: string;
-  kind: 'scheduled' | 'conditional' | 'random';
+  /** `idle` fires only in a month nothing else claimed, so it never pushes another event aside. */
+  kind: 'scheduled' | 'conditional' | 'random' | 'idle';
   once?: boolean;
   yearly?: boolean;
   /** After this stop resolves, pick again in the same month: the stop is an overlay, not the month's event. */
@@ -452,13 +453,19 @@ export const EVENTS: EventDef[] = [
   },
   {
     id: 'parar_apostas',
-    kind: 'random',
-    eligible: ({ s }) => s.standing.bets > 0,
-    monthlyProb: () => 0.08,
+    // Idle, not random: as a random stop it took the slot of emergencies and thefts, and a life
+    // that bet every month ended richer than the same life without bets.
+    kind: 'idle',
+    eligible: ({ s }) => s.standing.bets > 0 && (s.flags.betsMonths ?? 0) >= 6 && s.month - (s.flags.apostasMonth ?? -99) >= 12,
     vars: ({ s }) => ({ perdido: s.flags.betsLostTotal ?? 0 }),
     choices: [
       { id: 'parar', tags: ['capivara'], apply: ({ s }) => setStanding(s, { bets: 0 }) },
-      { id: 'continuar', apply: () => {} },
+      {
+        id: 'continuar',
+        apply: ({ s }) => {
+          s.flags.apostasMonth = s.month;
+        },
+      },
     ],
   },
   {

@@ -119,6 +119,9 @@
     <div class="stat"><div class="label">{ui('endInterest')}</div><div class="value good">{formatBRL(s.stats.interestEarned)}</div><div class="small muted">{ui('endOnInterest')}: {formatBRL(s.stats.interestOnInterest)}</div></div>
     <div class="stat"><div class="label">{ui('endInterestPaid')}</div><div class="value" class:bad={s.stats.interestPaid > 0}>{formatBRL(s.stats.interestPaid)}</div></div>
   </div>
+  {#if s.flags.betsLostReal}
+    <p>{t(ui('endBets'), { perdido: s.flags.betsLostReal, seria: today(s.flags.betsForgone ?? 0) })}</p>
+  {/if}
   {#if s.flags.migratedAtMonth !== undefined}
     <p class="small muted">{t(ui('statsSince'), { idade: Math.floor((s.startAge * 12 + s.flags.migratedAtMonth) / 12) })}</p>
   {/if}

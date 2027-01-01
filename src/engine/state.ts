@@ -92,7 +92,7 @@ export interface Standing {
   saveInto: SaveTarget;
   /** `compra` and `casa` are about school; `sexta`, one treat a week, goes on into adult life. */
   lanche: 'compra' | 'sexta' | 'casa';
-  /** Monthly betting stake; 0 means none. */
+  /** Monthly betting stake; 0 means none. An adult's grows on its own (`growBets`). */
   bets: Centavos;
   lifestyle: Lifestyle;
 }

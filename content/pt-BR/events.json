@@ -203,7 +203,7 @@
     "choices": {
       "mensal": {
         "label": "Apostar {aposta} por mês",
-        "detail": "Todo mês, até você parar"
+        "detail": "Todo mês, até você parar. Costuma crescer com o tempo"
       },
       "uma_vez": {
         "label": "Só uma vez",

@@ -156,5 +156,10 @@ export function costliestDecisions(s: GameState, p: Params, policy: Policy, n = 
     const cost = score(end) - actual;
     if (cost > 0) out.push({ month: a.month, ageMonths: cf.ageMonths, eventId: a.eventId, choiceId: a.choiceId, ghostChoiceId: f.alt, cost });
   }
-  return out.sort((x, y) => y.cost - x.cost).slice(0, n);
+  out.sort((x, y) => y.cost - x.cost);
+  // Starting to bet and each time the player kept going are one habit: list its costliest moment
+  // once, so it does not take all the places.
+  const betting = (d: DecisionCost): boolean => d.eventId === 'tigrinho' || d.eventId === 'parar_apostas';
+  const worstBet = out.find(betting);
+  return out.filter((d) => !betting(d) || d === worstBet).slice(0, n);
 }

@@ -272,6 +272,19 @@ export function lifestyleMood(s: GameState, p: Params): number {
 /** A coxinha and a drink every Friday: one school day in five of the daily cantina. */
 export const fridayTreatCost = (s: GameState, p: Params): Centavos => priced(s, Math.round((p.lanchePrice * p.schoolDaysPerMonth) / 5));
 
+/** Months an adult's monthly bet takes to grow from the entry stake to the average bettor's. */
+const BETS_GROWTH_MONTHS = 24;
+
+/** The habit grows: an adult's stake climbs until its expected loss is the national average. */
+function growBets(s: GameState, p: Params): void {
+  if (!isAdult(s)) return;
+  const entry = priced(s, p.betsStake);
+  const average = priced(s, Math.round(p.betsMeanMonthlyLoss / p.betsExpectedLoss));
+  if (s.standing.bets >= average) return;
+  s.standing.bets = Math.min(average, s.standing.bets + Math.round((average - entry) / BETS_GROWTH_MONTHS));
+  if (s.flags.betsMonths! % 12 === 0) log(s, 'bad', 'apostas_subiram', { aposta: s.standing.bets });
+}
+
 /** In the red the padaria waits: no cost and no lift until the account is positive again. */
 export const hasFridayTreat = (s: GameState): boolean => s.standing.lanche === 'sexta' && s.cash >= 0;
 
@@ -484,8 +497,14 @@ export function stepMonth(s: GameState, p: Params): void {
     const lost = Math.round(stake * p.betsExpectedLoss);
     s.cash -= lost;
     summary.betsLost = lost;
+    // What the same money would be worth in a CDB, for the end screen: the loss compounds too.
+    s.flags.betsForgone = (s.flags.betsForgone ?? s.flags.betsLostTotal ?? 0) + lost;
+    s.flags.betsLostReal = (s.flags.betsLostReal ?? Math.round((s.flags.betsLostTotal ?? 0) / s.macro.priceIndex)) + Math.round(lost / s.macro.priceIndex);
     s.flags.betsLostTotal = (s.flags.betsLostTotal ?? 0) + lost;
-  }
+    s.flags.betsMonths = (s.flags.betsMonths ?? 0) + 1;
+    growBets(s, p);
+  } else if (s.flags.betsMonths) s.flags.betsMonths = 0;
+  if (s.flags.betsForgone) s.flags.betsForgone = Math.round(s.flags.betsForgone * (1 + monthlyRate(s, p, 'cdb')));
 
   // 6. Standing order: put away a share of what is left.
   const surplus = income - costs - committedPaid;
@@ -635,7 +654,7 @@ export function pickEvent(s: GameState, p: Params): void {
   // feedback.test.ts pins that.
   const roll = random(s.rng, 'events');
   for (const ev of EVENTS) {
-    if (ev.kind === 'random') continue;
+    if (ev.kind === 'random' || ev.kind === 'idle') continue;
     if (eligible(s, p, ev)) {
       fire(s, p, ev);
       return;
@@ -645,13 +664,17 @@ export function pickEvent(s: GameState, p: Params): void {
   let acc = 0;
   for (const ev of EVENTS) {
     if (ev.kind !== 'random') continue;
-    if (!eligible(s, p, ev)) continue;
+    // Every event owns its slice of the roll, eligible or not. When an ineligible one gave its
+    // slice up, a single different choice (betting, say) re-dealt all the luck after it.
+    const from = acc;
     acc += ev.monthlyProb ? ev.monthlyProb({ s, p }) : 0;
-    if (roll < acc) {
+    if (roll >= from && roll < acc && eligible(s, p, ev)) {
       fire(s, p, ev);
       return;
     }
   }
+  const idle = EVENTS.find((ev) => ev.kind === 'idle' && eligible(s, p, ev));
+  if (idle) fire(s, p, idle);
 }
 
 /** Apply a choice to the pending stop. Throws on an unknown or unavailable choice. */
