@@ -56,6 +56,16 @@ describe('a coxinha once in a while', () => {
     }
   });
 
+  it('at the ceiling there is nothing to gain, so nothing is taken back later', () => {
+    const levels = (coxinha: boolean): number[] => {
+      const s = adult();
+      s.wellbeing = 100;
+      if (coxinha) eatCoxinha(s, p);
+      return Array.from({ length: 4 }, () => (pass(s, 1), s.wellbeing));
+    };
+    expect(levels(true)).toEqual(levels(false));
+  });
+
   it('a save from when the limit was one a month counts the one already eaten', () => {
     const s = adult();
     s.flags.coxinhaMonth = s.month;

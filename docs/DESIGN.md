@@ -69,7 +69,7 @@ operacional do que o código implementa hoje e do que falta.
   Comprar todo dia não soma nada: todo dia vira rotina.
   Coxinha avulsa (2027-01-01, pedido do Justin): botão no bem-estar, paga da conta e
   nunca no crédito. +2 que some em até dois meses, por cima da queda normal, e só 3 meses depois da última. Quem já come
-  toda sexta ou todo dia não ganha nada com ela. Até três por mês: a terceira dá dor de barriga (-3, e a cara
+  toda sexta ou todo dia não ganha nada com ela. Até três por mês: a terceira dá dor de barriga (−3, e a cara
   preocupada, até o mês seguinte), com aviso antes. O exagero é a piada; a coxinha não é a vilã.
   Compra é pico que passa; hábito muda a base. Abaixo de 40 o estudo anda na metade da velocidade,
   não há promoção e, depois de 3 meses, o jogo para e conversa (`esgotamento`, saída gratuita).

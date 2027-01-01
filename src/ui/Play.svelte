@@ -12,7 +12,7 @@
   import Outcome from './Outcome.svelte';
   import Stat from './Stat.svelte';
   import MoveMoney from './MoveMoney.svelte';
-  import { WELLBEING_HIGH, isExhausted, wellbeingFactors, wellbeingTarget } from '$engine/wellbeing';
+  import { WELLBEING_HIGH, WELLBEING_LOW, isExhausted, wellbeingFactors, wellbeingTarget } from '$engine/wellbeing';
   import { seen, markSeen } from '$lib/seen';
   import { soundEnabled, setSoundEnabled, playTick } from '$lib/sound';
   import { untrack } from 'svelte';
@@ -46,15 +46,20 @@
     if (treat === 'mes') return ui('coxinhaDor');
     const eaten = treatsThisMonth(s);
     const notes: string[] = [];
+    if (treat === 'ok' && eaten === TREATS_A_MONTH - 1) return ui('coxinhaAviso');
     if (eaten && treatLift !== null) notes.push(treatLift > 0 ? 'coxinhaBoa' : 'coxinhaRotina');
     if (treat === 'dinheiro') notes.push('coxinhaSemDinheiro');
-    else if (eaten === TREATS_A_MONTH - 1) notes.push('coxinhaAviso');
     else if (!notes.length) notes.push({ novidade: 'coxinhaVai', cedo: 'coxinhaCedo', sempre: 'coxinhaSempre' }[treatMood(s)]);
     return notes.map((n) => ui(n)).join(' ');
   });
   const treatOff = $derived(treat !== 'ok' || game.busy);
-  function eat() {
-    if (!treatOff) treatLift = game.eatCoxinha();
+  // One press, one coxinha: a double tap or a held key must not run past the warning unread.
+  const TREAT_PAUSE_MS = 800;
+  let lastTreat = -Infinity;
+  function eat(e: MouseEvent) {
+    if (treatOff || e.timeStamp - lastTreat < TREAT_PAUSE_MS) return;
+    lastTreat = e.timeStamp;
+    treatLift = game.eatCoxinha();
   }
   // One-time guide on the first Play screen of this device; dismissed with one tap.
   let showGuide = $state(!seen('guide'));
@@ -115,13 +120,13 @@
   <p class="lastmonth small muted">
     <strong>{ui('wbTitle')}</strong> ({wbGap > 0 ? ui('wbUp') : wbGap < 0 ? ui('wbDown') : ui('wbSteady')}):
     {#each factors as f, i (f.id)}{i ? ' · ' : ''}<span class:good={f.delta > 0} class:bad={f.delta < 0}>{f.delta > 0 ? '+' : '−'}{Math.abs(f.delta)} {strings.app.wbFactors[f.id]}</span>{:else}{ui('wbNone')}{/each}
-    {#if isExhausted(s)}<br /><span class="bad">{ui('wbLow')}</span>{/if}
+    {#if s.wellbeing + (s.flags.coxinhaDor ?? 0) < WELLBEING_LOW}<br /><span class="bad">{ui('wbLow')}</span>{/if}
   </p>
 {/snippet}
 
 {#snippet treatAction()}
   <!-- aria-disabled, not disabled: the button turns itself off and must keep the keyboard focus. -->
-  <button type="button" aria-disabled={treatOff} onclick={eat}>{t(ui('coxinhaComer'), { valor: treatCost(s, params) })}</button>
+  <button type="button" aria-disabled={treatOff} onclick={eat} onkeydown={(e) => e.repeat && e.key === 'Enter' && e.preventDefault()}>{t(ui('coxinhaComer'), { valor: treatCost(s, params) })}</button>
   <span class="small muted" role="status">{treatNote}</span>
 {/snippet}
 
