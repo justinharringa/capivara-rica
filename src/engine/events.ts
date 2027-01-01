@@ -28,7 +28,7 @@ import {
   fridayTreatCost,
 } from './sim';
 import { chapterOf, CHAPTERS } from './state';
-import { BICO_MONTHS, HABIT, HOBBIES, LOW_MONTHS_TO_STOP, averageWellbeing, hobbyLift, hobbyOf, isExhausted, type HobbyId } from './wellbeing';
+import { BICO_MONTHS, HABIT, HOBBIES, LOW_MONTHS_TO_STOP, averageWellbeing, doesGigs, hobbyLift, hobbyOf, isExhausted, type HobbyId } from './wellbeing';
 import { annualToMonthly, futureValueOfSeries } from './money';
 
 export interface EventContext {
@@ -1073,10 +1073,11 @@ export const EVENTS: EventDef[] = [
   },
   {
     // Free, and a habit rather than a treat. Idle, like the two hobby stops below: asking about
-    // free time never pushes an emergency or a job offer aside.
+    // free time never pushes an emergency or a job offer aside. None of the three comes during a year
+    // of weekend gigs, when its lift would be on hold and its text untrue.
     id: 'domingo_vovo',
     kind: 'idle',
-    eligible: ({ s }) => s.month >= 2 && !s.flags.vovo && askable(s, s.flags.vovoMonth),
+    eligible: ({ s }) => s.month >= 2 && !s.flags.vovo && !s.flags.semVovo && !doesGigs(s) && askable(s, s.flags.vovoMonth),
     choices: [
       {
         id: 'todo',
@@ -1094,13 +1095,15 @@ export const EVENTS: EventDef[] = [
         },
       },
       { id: 'nao', tags: ['nada'], apply: ({ s }) => (s.flags.vovoMonth = s.month) },
+      // Not everyone has a grandmother, or has her nearby: a way out that is never asked about again.
+      { id: 'sem_vovo', apply: ({ s }) => (s.flags.semVovo = 1) },
     ],
   },
   {
     id: 'hobby',
     kind: 'idle',
     // Some months in, so a child who saves can afford the guitar.
-    eligible: ({ s }) => s.month >= 8 && !hobbyOf(s) && askable(s, s.flags.hobbyMonth),
+    eligible: ({ s }) => s.month >= 8 && !hobbyOf(s) && !doesGigs(s) && askable(s, s.flags.hobbyMonth),
     vars: hobbyVars,
     choices: [
       ...hobbyChoices(2, { cozinha: ['capivara'] }),
@@ -1112,7 +1115,7 @@ export const EVENTS: EventDef[] = [
     id: 'hobby_novo',
     kind: 'idle',
     once: true,
-    eligible: ({ s }) => !!hobbyOf(s) && (s.flags.hobbyMeses ?? 0) >= 36,
+    eligible: ({ s }) => !!hobbyOf(s) && !doesGigs(s) && (s.flags.hobbyMeses ?? 0) >= 36,
     vars: (c) => ({ ...hobbyVars(c), hobby: hobbyOf(c.s) ?? '', anos: Math.floor((c.s.flags.hobbyMeses ?? 0) / 12), pontos: hobbyLift(c.s.flags.hobbyMeses ?? 0), inicio: hobbyLift(0) }),
     choices: [{ id: 'continuar', tags: ['capivara'], apply: () => {} }, ...hobbyChoices(4)],
   },

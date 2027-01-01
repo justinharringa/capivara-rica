@@ -76,7 +76,7 @@ operacional do que o código implementa hoje e do que falta.
   ano de prática até +6, o mesmo formato dos juros compostos. Depois de 3 anos, um convite pra trocar: a novidade anima
   mais na hora, mas a prática recomeça do zero. Almoço de domingo na vovó: de graça, +3 enquanto durar.
   Bico no fim de semana pausa os dois, sem perder o que já foi praticado. Quem diz não é perguntado de novo em 5
-  anos. Nenhum dos dois entra em "As decisões que mais custaram".
+  anos; "Não tenho como ir" encerra a pergunta da vovó, e a Capivara não opina sobre qual hobby nem sobre a vovó. Nenhum dos dois entra em "As decisões que mais custaram".
   Compra é pico que passa; hábito muda a base. Abaixo de 40 o estudo anda na metade da velocidade,
   não há promoção e, depois de 3 meses, o jogo para e conversa (`esgotamento`, saída gratuita).
   A tela mostra cada fator, o bem-estar da Capivara ao lado, e o rosto dela segue o bem-estar

@@ -118,6 +118,29 @@ describe('a hobby grows like compound interest', () => {
     expect(s.flags.hobbyMeses! - practised!).toBeLessThanOrEqual(1);
   });
 
+  it('none of the three stops comes in a year of gigs, and none takes the month of another event', () => {
+    const s = adult();
+    s.month = 20;
+    const asked = () => ['domingo_vovo', 'hobby'].map((id) => ev(id).eligible({ s, p }));
+    expect(asked()).toEqual([true, true]);
+    s.flags.bicoMeses = 3;
+    expect(asked()).toEqual([false, false]);
+    Object.assign(s.flags, { hobby: 1, hobbyMeses: 40 });
+    expect(ev('hobby_novo').eligible({ s, p })).toBe(false);
+    s.flags.bicoMeses = 0;
+    expect(ev('hobby_novo').eligible({ s, p })).toBe(true);
+    for (const id of ['domingo_vovo', 'hobby', 'hobby_novo']) expect(ev(id).kind, id).toBe('idle');
+  });
+
+  it('a player with no grandmother to visit says so once, at no cost', () => {
+    const s = runWithPolicy({ seed: 3, startAge: 10 }, p, answering({ domingo_vovo: 'sem_vovo' }));
+    expect(s.log.filter((e) => e.key === 'ev:domingo_vovo').length).toBe(1);
+    const t = adult();
+    const before = t.wellbeing;
+    pick(t, 'domingo_vovo', 'sem_vovo');
+    expect([t.wellbeing, delta(t, 'vovo')]).toEqual([before, 0]);
+  });
+
   it('names every hobby in pt-BR', () => {
     for (const id of HOBBIES) expect((strings as { app: { hobbies: Record<string, string> } }).app.hobbies[id], id).toBeTruthy();
   });

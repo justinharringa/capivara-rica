@@ -714,8 +714,8 @@
       },
       "bico": {
         "label": "Pegar bicos no fim de semana",
-        "detail": "{bico} a mais por mês, durante um ano, sem folga, sem turma, sem hobby e sem domingo na vovó",
-        "result": "Entra dinheiro todo mês, por um ano. Nesse ano a turma, o hobby e a vovó ficam pra depois, e seu bem-estar vai cair aos poucos."
+        "detail": "{bico} a mais por mês, durante um ano, sem folga, sem turma e sem hobby",
+        "result": "Entra dinheiro todo mês, por um ano. Nesse ano a turma, o hobby e os domingos ficam pra depois, e seu bem-estar vai cair aos poucos."
       },
       "nada": {
         "label": "Deixar rolar",
@@ -743,6 +743,11 @@
         "label": "Hoje não",
         "detail": "Ela vai chamar de novo",
         "result": "Vovó entendeu. Ela guardou um potinho pra você."
+      },
+      "sem_vovo": {
+        "label": "Não tenho como ir",
+        "detail": "O jogo não pergunta mais",
+        "result": "Tudo bem. Mesa cheia também se faz com amigo, vizinho, com quem você gosta."
       }
     }
   },
@@ -780,7 +785,7 @@
   },
   "hobby_novo": {
     "title": "Trocar de hobby?",
-    "body": "Faz {anos} anos que você começou seu hobby: {hobby}. Hoje ele dá +{pontos} de bem-estar. Um amigo te chamou pra experimentar outra coisa.",
+    "body": "Você já tem {anos} anos de prática no seu hobby: {hobby}. Hoje ele dá +{pontos} de bem-estar. Um amigo te chamou pra experimentar outra coisa.",
     "capi": "Novidade é gostosa, e recomeçar também vale. Mas o que eu cozinho hoje levou anos. Os próximos anos rendem mais que os primeiros.",
     "choices": {
       "continuar": {
