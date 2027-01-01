@@ -41,6 +41,8 @@
   const HORIZONS = [40, 50, 60];
   let horizon = $state(40);
   const today = (v: number) => Math.round(v / s.macro.priceIndex);
+  // Money lost in the last months had no time to outgrow the yearly price jump; then only the loss is shown.
+  const betsInCdb = $derived(today(s.flags.betsForgone ?? 0));
   // With nothing saved and nothing left over, the question becomes "what if I start now?".
   const empty = $derived(base <= 0);
   const fresh = $derived(empty && monthly <= 0);
@@ -119,6 +121,13 @@
     <div class="stat"><div class="label">{ui('endInterest')}</div><div class="value good">{formatBRL(s.stats.interestEarned)}</div><div class="small muted">{ui('endOnInterest')}: {formatBRL(s.stats.interestOnInterest)}</div></div>
     <div class="stat"><div class="label">{ui('endInterestPaid')}</div><div class="value" class:bad={s.stats.interestPaid > 0}>{formatBRL(s.stats.interestPaid)}</div></div>
   </div>
+  {#if s.flags.betsLostReal}
+    <div class="stat">
+      <div class="label">{ui('endBets')}</div>
+      <div class="value bad">{formatBRL(s.flags.betsLostReal)}</div>
+      {#if betsInCdb > s.flags.betsLostReal}<div class="small muted">{t(ui('endBetsCdb'), { seria: betsInCdb })}</div>{/if}
+    </div>
+  {/if}
   {#if s.flags.migratedAtMonth !== undefined}
     <p class="small muted">{t(ui('statsSince'), { idade: Math.floor((s.startAge * 12 + s.flags.migratedAtMonth) / 12) })}</p>
   {/if}

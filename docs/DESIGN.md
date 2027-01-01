@@ -72,6 +72,13 @@ operacional do que o código implementa hoje e do que falta.
   A tela mostra cada fator, o bem-estar da Capivara ao lado, e o rosto dela segue o bem-estar
   (os acessórios seguem o patrimônio). O fim mostra os dois placares lado a lado, sem somá-los:
   não existe taxa de câmbio honesta entre eles.
+- Aposta mensal com custo real (2027-01-01, retorno da revisão): apostar todo mês chegava a deixar a
+  vida mais rica, porque a perda era de R$ 17,50 para sempre e o aviso `parar_apostas` ocupava a vaga
+  de emergências e furtos. Agora a aposta de um adulto cresce em 24 meses (ritmo de jogo, não dado)
+  até a perda média de quem aposta (`betsMeanMonthlyLoss`), o aviso só usa mês vazio (`idle`),
+  cada evento sorteado tem sua fatia fixa da sorte do mês (uma escolha não redistribui o azar), e o
+  fim mostra o que o dinheiro perdido teria virado num CDB. Nada é sorteado nem ganho. Quem
+  continua vê o teleatendimento gratuito do SUS (18+ e família: Meu SUS Digital, 136).
 - Juro composto visível (2026-12-31): "As duas capivaras" (mesmo depósito, dez anos de diferença),
   gráfico que separa depósitos, juros e juros sobre juros na primeira aplicação e no fim, horizonte
   de 40, 50 e 60 anos com taxa real limitada à de longo prazo (`realRateLongRun`), e marcos no

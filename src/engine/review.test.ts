@@ -44,17 +44,22 @@ describe('replay from the action log', () => {
 
 describe('costliest decisions', () => {
   it('finds up to three positive-cost decisions in a spendthrift life, each with a different Capivara choice', () => {
-    const s = runWithPolicy({ seed: 34, startAge: 14 }, p, gastaoPolicy);
-    const top = costliestDecisions(s, p, capivaraPolicy)!;
-    expect(top).not.toBeNull();
-    expect(top.length).toBeGreaterThan(0);
-    expect(top.length).toBeLessThanOrEqual(3);
-    for (const d of top) {
-      expect(d.cost).toBeGreaterThan(0);
-      expect(d.ghostChoiceId).not.toBe(d.choiceId);
-      expect(EVENTS.some((e) => e.id === d.eventId)).toBe(true);
+    // A few spendthrift lives (about 1 in 30) have no single decision that would have helped.
+    let found = 0;
+    for (let seed = 31; seed <= 50; seed += 1) {
+      const s = runWithPolicy({ seed, startAge: 14 }, p, gastaoPolicy);
+      const top = costliestDecisions(s, p, capivaraPolicy)!;
+      expect(top).not.toBeNull();
+      if (top.length > 0) found += 1;
+      expect(top.length).toBeLessThanOrEqual(3);
+      for (const d of top) {
+        expect(d.cost).toBeGreaterThan(0);
+        expect(d.ghostChoiceId).not.toBe(d.choiceId);
+        expect(EVENTS.some((e) => e.id === d.eventId)).toBe(true);
+      }
+      expect(top.map((d) => d.cost)).toEqual(top.map((d) => d.cost).sort((a, b) => b - a));
     }
-    expect(top[0]!.cost).toBeGreaterThanOrEqual(top[top.length - 1]!.cost);
+    expect(found).toBeGreaterThanOrEqual(18);
   });
 
   it('is empty for the Capivara herself, and null for an unfinished game or a log that does not replay', () => {

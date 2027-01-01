@@ -553,6 +553,14 @@
       "status": "secondary",
       "note": "Game design choice. Real rule (Nubank, ages 16-17): limit equals the Caixinha balance, no published maximum or minimum, unpaid bills are settled from the Caixinha. Nubank's deposit-backed limit route tops out at R$ 5.000 (Mobills 2023), so R$ 1.000 sits inside the R$ 0 to R$ 5.000 real range. [notes: docs/research/notes/verification-2026-11/credit.md]"
     },
+    "betsMeanMonthlyLoss": {
+      "value": 16400,
+      "unit": "centavos/month",
+      "asOf": "2025-06",
+      "source": "https://agenciagov.ebc.com.br/noticias/202508/anatel-bloqueia-15-mil-sites-ilegais-de-apostas-no-primeiro-semestre",
+      "status": "secondary",
+      "note": "Secretaria de Prêmios e Apostas (Ministério da Fazenda), first half of 2025, via Agência Gov: R$ 17,4 bn of bets minus prizes over 17,7 million active bettors is 'cerca de R$ 983 por semestre ou R$ 164 por mês'. This is money lost, not money staked. It is a mean, pulled up by heavy bettors, over licensed sites only, and it counts people who bet in a single month of the six. For scale, the 2025 total (R$ 36,9 bn, igamingbusiness.com) over the 9,25 million people who bet in an average month is about R$ 333. The game uses the lower, published figure for an adult who bets every month. Measured while licensed sites operated: MP 1.394 of 25 Sep 2026 bans fixed-odds betting, online games included, and lapses on 4 Mar 2027 unless converted (Lei 14.790/2023 would then apply again). The stake the game shows is this loss divided by betsExpectedLoss, so it is derived, not sourced."
+    },
     "betsStake": {
       "value": 5000,
       "unit": "centavos/month",

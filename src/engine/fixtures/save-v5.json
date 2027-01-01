@@ -1,0 +1,678 @@
+{
+  "version": 5,
+  "seed": 20261108,
+  "startAge": 10,
+  "month": 30,
+  "ageMonths": 150,
+  "calendarMonth": 6,
+  "cash": 185503,
+  "cofrinho": 0,
+  "fgts": 0,
+  "peDeMeiaLocked": 0,
+  "inv": {
+    "poupanca": {
+      "balance": 0,
+      "principal": 0,
+      "holdingMonths": 0
+    },
+    "tesouroSelic": {
+      "balance": 0,
+      "principal": 0,
+      "holdingMonths": 0
+    },
+    "cdb": {
+      "balance": 68794,
+      "principal": 66746,
+      "holdingMonths": 5.5795525243619855
+    }
+  },
+  "card": {
+    "has": false,
+    "blocked": false,
+    "limit": 0,
+    "statement": 0,
+    "revolving": 0,
+    "revolvingMonths": 0,
+    "capBase": 0,
+    "capCharges": 0,
+    "monthsUnpaid": 0,
+    "policy": "integral"
+  },
+  "parcelas": [],
+  "loans": [],
+  "standing": {
+    "savePct": 0.2,
+    "saveInto": "cdb",
+    "lanche": "sexta",
+    "bets": 0,
+    "lifestyle": "normal"
+  },
+  "career": {
+    "job": "nenhum",
+    "salary": 0,
+    "level": "fundamental",
+    "study": null,
+    "monthsInJob": 0
+  },
+  "living": "pais",
+  "hasPhone": false,
+  "hasMoto": false,
+  "hasBankAccount": true,
+  "publicSchool": true,
+  "wellbeing": 71,
+  "negativadoUntilMonth": null,
+  "macro": {
+    "ipcaAnnual": 0.02,
+    "selicAnnual": 0.06822451474674834,
+    "cdiAnnual": 0.06722451474674834,
+    "priceIndex": 1.0572598678368361,
+    "wageIndex": 1.1106153341993117
+  },
+  "flags": {
+    "ev:presente_vovo": 1,
+    "ev:lanche": 1,
+    "mesesExausto": 0,
+    "diamantesMonth": 27,
+    "cardMissedThisYear": 0,
+    "ev:aniversario:1": 1,
+    "ev:tempo_livre:1": 1,
+    "habito": 1,
+    "ev:conta_jovem": 1,
+    "primeiraAplicacao": 1,
+    "primeiraAplicacaoValor": 1904,
+    "ev:primeira_aplicacao": 1,
+    "ev:duas_capivaras": 1
+  },
+  "stats": {
+    "interestEarned": 2048,
+    "interestOnInterest": 26,
+    "interestPaid": 0,
+    "leisureSpent": 0
+  },
+  "lastMonth": {
+    "month": 30,
+    "income": 13327,
+    "costs": 3806,
+    "committed": 0,
+    "saved": 1904,
+    "interestEarned": 372,
+    "interestOnInterest": 9,
+    "interestPaid": 0,
+    "betsLost": 0,
+    "cashBefore": 177886,
+    "cashAfter": 185503
+  },
+  "chapterStart": {
+    "ageMonths": 120,
+    "netWorth": 0,
+    "interestEarned": 0,
+    "interestPaid": 0
+  },
+  "actions": [
+    {
+      "kind": "standing",
+      "month": 0,
+      "patch": {
+        "savePct": 0.2,
+        "lanche": "casa",
+        "bets": 0,
+        "lifestyle": "normal"
+      }
+    },
+    {
+      "kind": "cardPolicy",
+      "month": 0,
+      "policy": "integral"
+    },
+    {
+      "kind": "choice",
+      "month": 0,
+      "eventId": "presente_vovo",
+      "choiceId": "guardar"
+    },
+    {
+      "kind": "choice",
+      "month": 0,
+      "eventId": "lanche",
+      "choiceId": "sexta"
+    },
+    {
+      "kind": "choice",
+      "month": 1,
+      "eventId": "diamantes",
+      "choiceId": "nao"
+    },
+    {
+      "kind": "choice",
+      "month": 12,
+      "eventId": "aniversario",
+      "choiceId": "metade"
+    },
+    {
+      "kind": "choice",
+      "month": 15,
+      "eventId": "tempo_livre",
+      "choiceId": "turma"
+    },
+    {
+      "kind": "choice",
+      "month": 24,
+      "eventId": "conta_jovem",
+      "choiceId": "abrir"
+    },
+    {
+      "kind": "choice",
+      "month": 25,
+      "eventId": "primeira_aplicacao",
+      "choiceId": "ver"
+    },
+    {
+      "kind": "choice",
+      "month": 27,
+      "eventId": "diamantes",
+      "choiceId": "nao"
+    },
+    {
+      "kind": "choice",
+      "month": 28,
+      "eventId": "duas_capivaras",
+      "choiceId": "muito"
+    }
+  ],
+  "rng": {
+    "macro": 2314445231,
+    "events": 2054344773,
+    "shocks": 340270569,
+    "career": 819360026,
+    "misc": 2149159782
+  },
+  "history": [
+    {
+      "month": 0,
+      "ageMonths": 120,
+      "netWorth": 0,
+      "cash": 0,
+      "invested": 0,
+      "debt": 0,
+      "wellbeing": 60
+    },
+    {
+      "month": 1,
+      "ageMonths": 121,
+      "netWorth": 16400,
+      "cash": 5120,
+      "invested": 11280,
+      "debt": 0,
+      "wellbeing": 61
+    },
+    {
+      "month": 2,
+      "ageMonths": 122,
+      "netWorth": 22800,
+      "cash": 10240,
+      "invested": 12560,
+      "debt": 0,
+      "wellbeing": 61
+    },
+    {
+      "month": 3,
+      "ageMonths": 123,
+      "netWorth": 29200,
+      "cash": 15360,
+      "invested": 13840,
+      "debt": 0,
+      "wellbeing": 62
+    },
+    {
+      "month": 4,
+      "ageMonths": 124,
+      "netWorth": 35600,
+      "cash": 20480,
+      "invested": 15120,
+      "debt": 0,
+      "wellbeing": 63
+    },
+    {
+      "month": 5,
+      "ageMonths": 125,
+      "netWorth": 42000,
+      "cash": 25600,
+      "invested": 16400,
+      "debt": 0,
+      "wellbeing": 63
+    },
+    {
+      "month": 6,
+      "ageMonths": 126,
+      "netWorth": 48400,
+      "cash": 30720,
+      "invested": 17680,
+      "debt": 0,
+      "wellbeing": 63
+    },
+    {
+      "month": 7,
+      "ageMonths": 127,
+      "netWorth": 54800,
+      "cash": 35840,
+      "invested": 18960,
+      "debt": 0,
+      "wellbeing": 63
+    },
+    {
+      "month": 8,
+      "ageMonths": 128,
+      "netWorth": 61200,
+      "cash": 40960,
+      "invested": 20240,
+      "debt": 0,
+      "wellbeing": 63
+    },
+    {
+      "month": 9,
+      "ageMonths": 129,
+      "netWorth": 67600,
+      "cash": 46080,
+      "invested": 21520,
+      "debt": 0,
+      "wellbeing": 63
+    },
+    {
+      "month": 10,
+      "ageMonths": 130,
+      "netWorth": 74000,
+      "cash": 51200,
+      "invested": 22800,
+      "debt": 0,
+      "wellbeing": 63
+    },
+    {
+      "month": 11,
+      "ageMonths": 131,
+      "netWorth": 80400,
+      "cash": 56320,
+      "invested": 24080,
+      "debt": 0,
+      "wellbeing": 63
+    },
+    {
+      "month": 12,
+      "ageMonths": 132,
+      "netWorth": 88303,
+      "cash": 62642,
+      "invested": 25661,
+      "debt": 0,
+      "wellbeing": 63
+    },
+    {
+      "month": 13,
+      "ageMonths": 133,
+      "netWorth": 106572,
+      "cash": 68964,
+      "invested": 37608,
+      "debt": 0,
+      "wellbeing": 65
+    },
+    {
+      "month": 14,
+      "ageMonths": 134,
+      "netWorth": 114475,
+      "cash": 75286,
+      "invested": 39189,
+      "debt": 0,
+      "wellbeing": 64
+    },
+    {
+      "month": 15,
+      "ageMonths": 135,
+      "netWorth": 122378,
+      "cash": 81608,
+      "invested": 40770,
+      "debt": 0,
+      "wellbeing": 63
+    },
+    {
+      "month": 16,
+      "ageMonths": 136,
+      "netWorth": 130281,
+      "cash": 87930,
+      "invested": 42351,
+      "debt": 0,
+      "wellbeing": 66
+    },
+    {
+      "month": 17,
+      "ageMonths": 137,
+      "netWorth": 138184,
+      "cash": 94252,
+      "invested": 43932,
+      "debt": 0,
+      "wellbeing": 67
+    },
+    {
+      "month": 18,
+      "ageMonths": 138,
+      "netWorth": 146087,
+      "cash": 100574,
+      "invested": 45513,
+      "debt": 0,
+      "wellbeing": 68
+    },
+    {
+      "month": 19,
+      "ageMonths": 139,
+      "netWorth": 153990,
+      "cash": 106896,
+      "invested": 47094,
+      "debt": 0,
+      "wellbeing": 69
+    },
+    {
+      "month": 20,
+      "ageMonths": 140,
+      "netWorth": 161893,
+      "cash": 113218,
+      "invested": 48675,
+      "debt": 0,
+      "wellbeing": 70
+    },
+    {
+      "month": 21,
+      "ageMonths": 141,
+      "netWorth": 169796,
+      "cash": 119540,
+      "invested": 50256,
+      "debt": 0,
+      "wellbeing": 71
+    },
+    {
+      "month": 22,
+      "ageMonths": 142,
+      "netWorth": 177699,
+      "cash": 125862,
+      "invested": 51837,
+      "debt": 0,
+      "wellbeing": 71
+    },
+    {
+      "month": 23,
+      "ageMonths": 143,
+      "netWorth": 185602,
+      "cash": 132184,
+      "invested": 53418,
+      "debt": 0,
+      "wellbeing": 71
+    },
+    {
+      "month": 24,
+      "ageMonths": 144,
+      "netWorth": 195123,
+      "cash": 139801,
+      "invested": 55322,
+      "debt": 0,
+      "wellbeing": 71
+    },
+    {
+      "month": 25,
+      "ageMonths": 145,
+      "netWorth": 204955,
+      "cash": 147418,
+      "invested": 57537,
+      "debt": 0,
+      "wellbeing": 71
+    },
+    {
+      "month": 26,
+      "ageMonths": 146,
+      "netWorth": 214799,
+      "cash": 155035,
+      "invested": 59764,
+      "debt": 0,
+      "wellbeing": 71
+    },
+    {
+      "month": 27,
+      "ageMonths": 147,
+      "netWorth": 224655,
+      "cash": 162652,
+      "invested": 62003,
+      "debt": 0,
+      "wellbeing": 71
+    },
+    {
+      "month": 28,
+      "ageMonths": 148,
+      "netWorth": 234523,
+      "cash": 170269,
+      "invested": 64254,
+      "debt": 0,
+      "wellbeing": 71
+    },
+    {
+      "month": 29,
+      "ageMonths": 149,
+      "netWorth": 244404,
+      "cash": 177886,
+      "invested": 66518,
+      "debt": 0,
+      "wellbeing": 71
+    },
+    {
+      "month": 30,
+      "ageMonths": 150,
+      "netWorth": 254297,
+      "cash": 185503,
+      "invested": 68794,
+      "debt": 0,
+      "wellbeing": 71
+    }
+  ],
+  "log": [
+    {
+      "month": 0,
+      "ageMonths": 120,
+      "kind": "event",
+      "key": "ev:presente_vovo",
+      "vars": {
+        "valor": 10000
+      }
+    },
+    {
+      "month": 0,
+      "ageMonths": 120,
+      "kind": "choice",
+      "key": "ch:presente_vovo:guardar",
+      "vars": {
+        "valor": 10000
+      }
+    },
+    {
+      "month": 0,
+      "ageMonths": 120,
+      "kind": "event",
+      "key": "ev:lanche",
+      "vars": {
+        "cantina": 18000,
+        "sexta": 3600,
+        "mesada": 10000
+      }
+    },
+    {
+      "month": 0,
+      "ageMonths": 120,
+      "kind": "choice",
+      "key": "ch:lanche:sexta",
+      "vars": {
+        "cantina": 18000,
+        "sexta": 3600,
+        "mesada": 10000
+      }
+    },
+    {
+      "month": 1,
+      "ageMonths": 121,
+      "kind": "event",
+      "key": "ev:diamantes",
+      "vars": {
+        "preco": 3000
+      }
+    },
+    {
+      "month": 1,
+      "ageMonths": 121,
+      "kind": "choice",
+      "key": "ch:diamantes:nao",
+      "vars": {
+        "preco": 3000
+      }
+    },
+    {
+      "month": 12,
+      "ageMonths": 132,
+      "kind": "macro",
+      "key": "ano_novo",
+      "vars": {
+        "ipca": "3.7",
+        "selic": "11.30"
+      }
+    },
+    {
+      "month": 12,
+      "ageMonths": 132,
+      "kind": "event",
+      "key": "ev:aniversario",
+      "vars": {
+        "valor": 20731,
+        "idade": 11
+      }
+    },
+    {
+      "month": 12,
+      "ageMonths": 132,
+      "kind": "choice",
+      "key": "ch:aniversario:metade",
+      "vars": {
+        "valor": 20731,
+        "idade": 11
+      }
+    },
+    {
+      "month": 15,
+      "ageMonths": 135,
+      "kind": "event",
+      "key": "ev:tempo_livre",
+      "vars": {
+        "preco": 58564,
+        "bico": 15548
+      }
+    },
+    {
+      "month": 15,
+      "ageMonths": 135,
+      "kind": "choice",
+      "key": "ch:tempo_livre:turma",
+      "vars": {
+        "preco": 58564,
+        "bico": 15548
+      }
+    },
+    {
+      "month": 24,
+      "ageMonths": 144,
+      "kind": "macro",
+      "key": "ano_novo",
+      "vars": {
+        "ipca": "2.0",
+        "selic": "6.82"
+      }
+    },
+    {
+      "month": 24,
+      "ageMonths": 144,
+      "kind": "event",
+      "key": "ev:conta_jovem",
+      "vars": {}
+    },
+    {
+      "month": 24,
+      "ageMonths": 144,
+      "kind": "choice",
+      "key": "ch:conta_jovem:abrir",
+      "vars": {}
+    },
+    {
+      "month": 25,
+      "ageMonths": 145,
+      "kind": "event",
+      "key": "ev:primeira_aplicacao",
+      "vars": {
+        "mensal": 1904,
+        "dezAnos": 322803,
+        "depositado": 228480,
+        "onde": "cdb"
+      }
+    },
+    {
+      "month": 25,
+      "ageMonths": 145,
+      "kind": "choice",
+      "key": "ch:primeira_aplicacao:ver",
+      "vars": {
+        "mensal": 1904,
+        "dezAnos": 322803,
+        "depositado": 228480,
+        "onde": "cdb"
+      }
+    },
+    {
+      "month": 27,
+      "ageMonths": 147,
+      "kind": "event",
+      "key": "ev:diamantes",
+      "vars": {
+        "preco": 3172
+      }
+    },
+    {
+      "month": 27,
+      "ageMonths": 147,
+      "kind": "choice",
+      "key": "ch:diamantes:nao",
+      "vars": {
+        "preco": 3172
+      }
+    },
+    {
+      "month": 28,
+      "ageMonths": 148,
+      "kind": "event",
+      "key": "ev:duas_capivaras",
+      "vars": {
+        "mensal": 10000,
+        "depositado": 1200000,
+        "cedo": 8549388,
+        "tarde": 5248583,
+        "diferenca": 3300805,
+        "taxa": 5
+      }
+    },
+    {
+      "month": 28,
+      "ageMonths": 148,
+      "kind": "choice",
+      "key": "ch:duas_capivaras:muito",
+      "vars": {
+        "mensal": 10000,
+        "depositado": 1200000,
+        "cedo": 8549388,
+        "tarde": 5248583,
+        "diferenca": 3300805,
+        "taxa": 5
+      }
+    }
+  ],
+  "pending": null,
+  "ended": false,
+  "stopsCount": 9,
+  "lastRandomStopMonth": 27
+}

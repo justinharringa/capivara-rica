@@ -199,4 +199,4 @@ Desenrola 2.0 was launched around 30 Apr / 4 May 2026 and extended to **31 Aug 2
 ### Gaps
 - Final 2026 outcomes (people helped, R$ renegotiated, after 31 Aug) were **not found**.
 - 2023-24 Desenrola totals: **[MEMORY]** about 15 million people and about R$53 billion renegotiated by its close in May 2024. Not verified this pass.
-- A separate general measure on bets, "MP 1.394 of 25 Sep" (2026), appeared in one snippet. It is unconfirmed and should not be used.
+- A separate general measure on bets, "MP 1.394 of 25 Sep" (2026), was unconfirmed in this pass. Confirmed on 2027-01-01: it bans fixed-odds betting, including online games, and lapses on 4 Mar 2027 unless converted ([Planalto](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/mpv/mpv1394.htm), [Jornal de Brasília](https://jornaldebrasilia.com.br/brasil-7/mp-que-proibiu-bets-no-brasil-fica-sem-votacao-e-pode-perder-validade-em-marco/)).

@@ -93,6 +93,7 @@ export const PARAM_KEYS = [
   'securedCardMinSavings',
   'securedCardMaxLimit',
   'betsStake',
+  'betsMeanMonthlyLoss',
   'promotionBonus',
   'emergencyMinCost',
   'emergencyMaxCost',
