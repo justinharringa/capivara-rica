@@ -44,6 +44,6 @@
   },
   "overrides": {
     "glob": "^15.0.21",
-    "minimatch": "^11.0.31"
+    "minimatch": "^11.0.33"
   }
 }
