@@ -27,7 +27,7 @@ import {
   atChapterBoundary,
 } from './sim';
 import { chapterOf, CHAPTERS } from './state';
-import { HABIT, LOW_MONTHS_TO_STOP, averageWellbeing, isExhausted } from './wellbeing';
+import { BICO_MONTHS, HABIT, LOW_MONTHS_TO_STOP, averageWellbeing, isExhausted } from './wellbeing';
 import { annualToMonthly, futureValueOfSeries } from './money';
 
 export interface EventContext {
@@ -86,7 +86,7 @@ function layOff(s: GameState, v: Vars): void {
 
 /** Resting means the weekends come back: paid gigs stop. */
 function dropGigs(s: GameState): void {
-  if (s.flags.habito === HABIT.bico) s.flags.habito = HABIT.nenhum;
+  s.flags.bicoMeses = 0;
 }
 
 /** Leaving the parents' home for a shared flat needs the player's share (half the rent, their food) to fit the income. */
@@ -471,6 +471,7 @@ export const EVENTS: EventDef[] = [
         id: 'ficar_sem',
         apply: ({ s }) => {
           s.hasPhone = false;
+          s.flags.celularRecusas = 0;
           bumpWellbeing(s, -8);
           s.flags.celularAdiado = s.month;
         },
@@ -1026,8 +1027,7 @@ export const EVENTS: EventDef[] = [
         id: 'bico',
         available: ({ s }) => isAdult(s) && s.career.job !== 'nenhum',
         apply: ({ s }) => {
-          s.flags.habito = HABIT.bico;
-          s.flags.bicoAte = s.month + 12;
+          s.flags.bicoMeses = BICO_MONTHS;
         },
       },
       {
@@ -1283,7 +1283,8 @@ export const EVENTS: EventDef[] = [
     kind: 'scheduled',
     yearly: true,
     // Every other year: thirteen one-button reviews in a life were padding (playtest, 2026-12-31).
-    eligible: ({ s }) => at(s, 14) && ageYears(s) % 2 === 0 && s.ageMonths % 12 === 6 && s.month > 0,
+    // Odd ages, because `estudar` owns month 6 of 18, 20, 22 and 24.
+    eligible: ({ s }) => at(s, 14) && ageYears(s) % 2 === 1 && s.ageMonths % 12 === 6 && s.month > 0,
     vars: ({ s, p }) => ({
       idade: ageYears(s),
       renda: monthlyIncome(s, p),

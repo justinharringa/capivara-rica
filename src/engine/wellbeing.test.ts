@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { brParams } from './testParams';
 import { newGame, monthlyIncome, stepMonth, choose, runWithPolicy, score, setStanding } from './sim';
 import { capivaraPolicy, chooseByTags } from './policies';
+import { netPay } from './career';
 import { EVENTS } from './events';
 import { deposit, accrueInvestments } from './investments';
 import { growthSplit, futureValueOfSeries } from './money';
@@ -81,7 +82,7 @@ describe('wellbeing follows how the player lives', () => {
   it('every factor moves the target by its own amount', () => {
     const cases: Array<[string, number, (s: GameState) => void]> = [
       ['turma', 8, (s) => (s.flags.habito = HABIT.turma)],
-      ['bico', -6, (s) => (s.flags.habito = HABIT.bico)],
+      ['bico', -6, (s) => (s.flags.bicoMeses = 3)],
       ['apoio', 6, (s) => (s.flags.apoioAte = s.month + 1)],
       ['companhia', 4, (s) => (s.flags.juntos = 1)],
       ['estilo', 5, (s) => setStanding(s, { lifestyle: 'folgado' })],
@@ -117,16 +118,52 @@ describe('wellbeing follows how the player lives', () => {
     s.career.job = 'atendente';
     s.career.salary = p.minimumWage;
     const before = monthlyIncome(s, p);
+    s.flags.habito = HABIT.turma;
     pick(s, 'tempo_livre', 'bico');
+    expect(ids(s)).not.toContain('turma');
     expect(monthlyIncome(s, p) - before).toBe(p.bicoWeekPay);
     const t = structuredClone(s);
     for (let i = 0; i < 12; i += 1) {
+      expect(monthlyIncome(s, p) - netPay(s, p), `month ${i}`).toBe(p.bicoWeekPay);
       s.pending = null;
       stepMonth(s, p);
     }
-    expect(s.flags.habito).toBe(HABIT.nenhum);
+    expect(monthlyIncome(s, p)).toBe(netPay(s, p));
+    expect(ids(s)).toContain('turma');
     pick(t, 'esgotamento', 'ajuda');
     expect(monthlyIncome(t, p)).toBe(before);
+  });
+
+  it('a bill the parents cover is a reason on screen that month, and gone once the money is there', () => {
+    const s = newGame({ seed: 1, startAge: 14 }, p);
+    s.pending = null;
+    s.hasPhone = true;
+    setStanding(s, { lanche: 'compra' });
+    stepMonth(s, p);
+    expect(ids(s)).toContain('pais');
+    s.pending = null;
+    s.cash = 1000000;
+    stepMonth(s, p);
+    expect(ids(s)).not.toContain('pais');
+  });
+
+  it('tiredness is asked about at most every two years, and the yearly review never goes missing', () => {
+    const s = adult();
+    s.career.job = 'atendente';
+    s.career.study = { track: 'tecnico', label: 'x', remaining: 9, monthlyCost: 0 };
+    pick(s, 'cansaco', 'menos');
+    s.month = 10;
+    s.flags.cansacoMonth = 10;
+    expect(ev('cansaco').eligible({ s, p })).toBe(false);
+    for (const startAge of START_AGES) {
+      for (const seed of [1, 2, 3, 4, 5]) {
+        const life = runWithPolicy({ seed, startAge }, p, { onStart: capivaraPolicy.onStart, choose: (x, pp, stop) => (stop.eventId === 'estudar' ? 'nada' : capivaraPolicy.choose(x, pp, stop)) });
+        const ages = life.log.filter((e) => e.key === 'ev:revisao_anual').map((e) => e.ageMonths / 12 - 0.5);
+        // A graduation or a job offer can take one month; never two reviews in a row.
+        for (let i = 1; i < ages.length; i += 1) expect(ages[i]! - ages[i - 1]!, `start ${startAge} seed ${seed}`).toBeLessThanOrEqual(4);
+        expect(ages.length).toBeGreaterThanOrEqual([15, 17, 19, 21, 23, 25, 27, 29].filter((a) => a >= startAge).length - 2);
+      }
+    }
   });
 
   it('two weeks of rest cost a gig worker income and a CLT worker nothing', () => {

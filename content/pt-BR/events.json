@@ -672,7 +672,7 @@
       "ajuda": {
         "label": "Pedir ajuda",
         "detail": "Conversar com alguém de confiança e ir ao posto de saúde, que é de graça",
-        "result": "Falar ajudou. O apoio continua pesando a favor do seu bem-estar pelos próximos 12 meses. Na vida real também vale: procura um adulto de confiança. O CVV atende no 188, de graça, a qualquer hora."
+        "result": "Falar ajudou. O apoio continua pesando a favor do seu bem-estar pelos próximos 12 meses. Se você fazia bico, ele parou. Na vida real também vale: procura um adulto de confiança. O CVV atende no 188, de graça, a qualquer hora."
       },
       "descansar": {
         "label": "Parar duas semanas",
@@ -681,7 +681,7 @@
       },
       "descansar_pago": {
         "label": "Parar duas semanas",
-        "detail": "Sem perder renda",
+        "detail": "O salário continua. Se você faz bico, ele para",
         "result": "Você descansou e melhorou na hora. Agora vale olhar o que estava cansando."
       },
       "seguir": {
@@ -709,7 +709,7 @@
       "bico": {
         "label": "Pegar bicos no fim de semana",
         "detail": "{bico} a mais por mês, durante um ano, sem folga",
-        "result": "Entra dinheiro todo mês, por um ano. Sem folga, seu bem-estar vai cair aos poucos."
+        "result": "Entra dinheiro todo mês, por um ano. Nesse ano a turma fica pra depois, e seu bem-estar vai cair aos poucos."
       },
       "nada": {
         "label": "Deixar rolar",

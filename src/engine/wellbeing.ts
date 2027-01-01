@@ -28,8 +28,11 @@ export interface WellbeingFactor {
   delta: number;
 }
 
-/** `flags.habito`: what the player last chose to do with their free time. */
-export const HABIT = { nenhum: 0, turma: 1, bico: 2 } as const;
+/** `flags.habito`: what the player does with their free time. */
+export const HABIT = { nenhum: 0, turma: 1 } as const;
+/** Weekend gigs (`flags.bicoMeses` paid months left) put the habit on hold; it comes back when they end. */
+export const BICO_MONTHS = 12;
+export const doesGigs = (s: GameState): boolean => (s.flags.bicoMeses ?? 0) > 0;
 
 /** Everything moving the target away from the base right now, for the engine and for the screen. */
 export function wellbeingFactors(s: GameState, p: Params): WellbeingFactor[] {
@@ -37,7 +40,7 @@ export function wellbeingFactors(s: GameState, p: Params): WellbeingFactor[] {
   const add = (id: WellbeingFactorId, delta: number) => {
     if (delta !== 0) out.push({ id, delta });
   };
-  add('turma', s.flags.habito === HABIT.turma ? 8 : 0);
+  add('turma', s.flags.habito === HABIT.turma && !doesGigs(s) ? 8 : 0);
   add('apoio', s.month < (s.flags.apoioAte ?? 0) ? 6 : 0);
   if (isAdult(s)) {
     const bills = monthlyFixedCosts(s, p) + committedMonthly(s, p);
@@ -46,7 +49,7 @@ export function wellbeingFactors(s: GameState, p: Params): WellbeingFactor[] {
   add('companhia', s.flags.juntos ? 4 : 0);
   add('estilo', lifestyleMood(s, p));
   add('aperto', s.standing.savePct >= TIGHT_SAVE_PCT && (s.lastMonth?.saved ?? 0) > 0 ? -6 : 0);
-  add('bico', s.flags.habito === HABIT.bico ? -6 : 0);
+  add('bico', doesGigs(s) ? -6 : 0);
   add('dupla', s.career.study && s.career.job !== 'nenhum' ? -6 : 0);
   const comp = comprometimento(s, p);
   add('parcelas', comp >= p.comprometimentoRed ? -10 : comp >= p.comprometimentoYellow ? -4 : 0);

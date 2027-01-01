@@ -2,7 +2,7 @@
   import { game, params } from '$lib/game.svelte';
   import { ui, t, events } from '$lib/content';
   import { formatBRL, growthSplit, parseReais, annualToMonthly } from '$engine/money';
-  import { score, netWorth, monthlyIncome, monthlyFixedCosts, committedMonthly } from '$engine/sim';
+  import { score, netWorth, monthlyIncome, monthlyFixedCosts, committedMonthly, debtTotal } from '$engine/sim';
   import { monthlyRate } from '$engine/investments';
   import { renderShareCard, shareOrDownload } from '$lib/shareCard';
   import Capivara from './Capivara.svelte';
@@ -23,7 +23,7 @@
   // A life paid for with interest is never praised as simply lived well.
   const indebted = $derived(s.stats.interestPaid > s.stats.interestEarned || isNegativado(s));
   const verdictKey = $derived(
-    well && indebted ? 'verdictWellDebt' : yours === theirs ? 'verdictSame' : yours > theirs ? (well ? 'verdictRichWell' : 'verdictRichTired') : well ? 'verdictPoorWell' : 'verdictPoorTired',
+    indebted ? (well ? 'verdictWellDebt' : 'verdictTiredDebt') : yours === theirs ? 'verdictSame' : yours > theirs ? (well ? 'verdictRichWell' : 'verdictRichTired') : well ? 'verdictPoorWell' : 'verdictPoorTired',
   );
   const verdict = $derived(t(ui(verdictKey), { jurosPagos: s.stats.interestPaid }));
   let copied = $state(false);
@@ -44,9 +44,12 @@
   // With nothing saved and nothing left over, the question becomes "what if I start now?".
   const fresh = $derived(base <= 0 && monthly <= 0);
   const deposit = $derived(fresh ? params.snowballMonthly : today(monthly));
-  const codaBody = $derived(ui(fresh ? 'codaBodyStart' : monthly <= 0 ? 'codaBodyNoSaving' : 'codaBody'));
+  const owed = $derived(debtTotal(s));
+  // In debt, the first step is the debt: a card at 15% a month beats any investment, against you.
+  const codaBody = $derived(ui(fresh ? (owed > 0 ? 'codaBodyDebt' : 'codaBodyStart') : monthly <= 0 ? 'codaBodyNoSaving' : 'codaBody'));
   // Money that loses to inflation has no interest on interest to show, and must not look as if it did.
   const grows = $derived(realRate > 0);
+  const codaResult = $derived(ui(!grows ? 'codaResultNoGrowth' : fresh ? 'codaResultStart' : monthly <= 0 ? 'codaResultNoSaving' : 'codaResult'));
   const future = $derived(growthSplit(today(base), deposit, realRate, 30));
   const totalAt = (age: number) => {
     const d = future[age - 30]!;
@@ -125,7 +128,7 @@
 
   <section class="card coda">
     <h2>{ui('codaTitle')}</h2>
-    <p>{t(codaBody, { mensal: deposit, onde: s.standing.saveInto })}</p>
+    <p>{t(codaBody, { divida: today(owed), mensal: deposit, onde: s.standing.saveInto })}</p>
     {#if !revealed}
       <label class="small">
         {ui('codaGuess')}
@@ -135,7 +138,7 @@
     {:else}
       <p class="reveal">
         Seu palpite: <strong>{formatBRL(Math.max(0, parseReais(guess)))}</strong>.
-        {t(ui('codaResult'), { aos40: totalAt(40), depositado: deposit * 120 })}
+        {t(codaResult, { aos40: totalAt(40), depositado: deposit * 120 })}
       </p>
       <div class="row horizons" role="group" aria-label={ui('codaPick')}>
         {#each HORIZONS as h (h)}
@@ -144,7 +147,7 @@
       </div>
       {#if grows}
       <p aria-live="polite"><strong>{t(ui('codaLong'), { idade: horizon, valor: totalAt(horizon), juros: Math.max(0, future[horizon - 30]!.onInterest) })}</strong></p>
-      <GrowthChart points={future.slice(0, horizon - 30 + 1)} startAge={30} depositedLabel={ui('splitBase')} interestLabel={ui('splitBaseInterest')} note={t(ui('codaNote'), { taxa: Math.round(params.realRateLongRun * 100) })} />
+      <GrowthChart points={future.slice(0, horizon - 30 + 1)} startAge={30} depositedLabel={ui(fresh ? 'splitDeposited' : 'splitBase')} interestLabel={ui('splitBaseInterest')} note={t(ui('codaNote'), { taxa: Math.round(params.realRateLongRun * 100) })} />
       <p class="capi-line small"><span aria-hidden="true">🐾</span> {ui('codaCapi')}</p>
       {:else}
       <p aria-live="polite"><strong>{t(ui('codaNoGrowth'), { idade: horizon, valor: totalAt(horizon), onde: s.standing.saveInto })}</strong></p>
@@ -163,7 +166,7 @@
         {:else if yours > theirs}
           Você venceu a Capivara por {formatBRL(yours - theirs)}. Ela quer saber como.
         {:else}
-          A Capivara terminou {formatBRL(theirs - yours)} à frente, com a mesma sorte que você. A diferença foi escolha, não azar.
+          A Capivara terminou {formatBRL(theirs - yours)} à frente, com a mesma sorte que você. As escolhas fizeram a diferença.
         {/if}
       </p>
     </section>
