@@ -198,12 +198,12 @@
   },
   "tigrinho": {
     "title": "O tigrinho",
-    "body": "Seu amigo ganhou R$ 300 no jogo do tigrinho e não para de falar. Uma aposta de {aposta} por mês parece pouco.",
+    "body": "Seu amigo ganhou R$ 300 no jogo do tigrinho e não para de falar. Uma aposta de {aposta} por mês parece pouco. Apostar é proibido pra menor de 18.",
     "capi": "Na média, de cada {aposta} apostados, {perda} não voltam. Seu amigo não te conta o mês em que perdeu.",
     "choices": {
       "mensal": {
         "label": "Apostar {aposta} por mês",
-        "detail": "Todo mês, até você parar. Costuma crescer com o tempo"
+        "detail": "Todo mês, até você parar. O valor apostado costuma aumentar, e a perda também"
       },
       "uma_vez": {
         "label": "Só uma vez",
@@ -217,7 +217,7 @@
   },
   "parar_apostas": {
     "title": "Olha o extrato",
-    "body": "Você já deixou {perdido} no tigrinho. Ele continua sorrindo.",
+    "body": "Você já deixou {perdido} no tigrinho. Hoje aposta {aposta} por mês e, na média, perde {perda}.",
     "capi": "Não existe estratégia. Existe a casa.",
     "choices": {
       "parar": {
@@ -226,7 +226,8 @@
       },
       "continuar": {
         "label": "Continuar",
-        "detail": "Uma hora vira"
+        "detail": "A perda continua todo mês",
+        "result": "Parar sozinho pode ser difícil, e pedir ajuda vale. Fala com um adulto de confiança. O SUS atende de graça quem tem 18 anos ou mais, e a família também: app Meu SUS Digital ou telefone 136."
       }
     }
   },

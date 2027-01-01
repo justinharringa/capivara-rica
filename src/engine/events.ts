@@ -456,14 +456,15 @@ export const EVENTS: EventDef[] = [
     // Idle, not random: as a random stop it took the slot of emergencies and thefts, and a life
     // that bet every month ended richer than the same life without bets.
     kind: 'idle',
-    eligible: ({ s }) => s.standing.bets > 0 && (s.flags.betsMonths ?? 0) >= 6 && s.month - (s.flags.apostasMonth ?? -99) >= 12,
-    vars: ({ s }) => ({ perdido: s.flags.betsLostTotal ?? 0 }),
+    eligible: ({ s }) => s.standing.bets > 0 && (s.flags.betsMonths ?? 0) >= 6 && s.month - (s.flags.apostasMonth ?? -99) >= ((s.flags.apostasSeguiu ?? 0) < 2 ? 12 : 24),
+    vars: ({ s, p }) => ({ perdido: s.flags.betsLostTotal ?? 0, aposta: s.standing.bets, perda: Math.round(s.standing.bets * p.betsExpectedLoss) }),
     choices: [
       { id: 'parar', tags: ['capivara'], apply: ({ s }) => setStanding(s, { bets: 0 }) },
       {
         id: 'continuar',
         apply: ({ s }) => {
           s.flags.apostasMonth = s.month;
+          s.flags.apostasSeguiu = (s.flags.apostasSeguiu ?? 0) + 1;
         },
       },
     ],

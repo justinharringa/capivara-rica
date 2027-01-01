@@ -205,7 +205,7 @@ export type Action =
   | { kind: 'withdraw'; month: number; target: SaveTarget; amount: Centavos };
 
 export interface GameState {
-  version: 4;
+  version: 5;
   seed: number;
   startAge: StartAge;
   /** Months since the game started. */

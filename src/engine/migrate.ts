@@ -13,7 +13,7 @@ import { netWorth, rebuildStop } from './sim';
  * rename what was renamed, and never throw on a save it recognises. Steps get the live params
  * so they can recompute derived data (a pending stop's vars) under the new rules.
  */
-export const CURRENT_SAVE_VERSION = 4;
+export const CURRENT_SAVE_VERSION = 5;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Loose = Record<string, any>;
@@ -79,6 +79,19 @@ const MIGRATIONS: Record<number, (s: Loose, p: Params) => Loose> = {
     }
     const pending = String(s.pending?.eventId ?? '');
     if (pending === 'capitulo' || pending === 'revisao_anual') s.pending = rebuildStop(s as GameState, p, pending);
+    return s;
+  },
+  // v4 -> v5 (2027-01-01): bets cost what they cost in real life. Losses so far become the base of
+  // the two figures on the end screen (past inflation and yield are unknown, so both start equal),
+  // and an open "Olha o extrato" gains the vars its new text uses.
+  4: (s, p) => {
+    s.version = 5;
+    const lost = Number(s.flags.betsLostTotal ?? 0);
+    if (lost > 0) {
+      s.flags.betsForgone ??= lost;
+      s.flags.betsLostReal ??= Math.round(lost / s.macro.priceIndex);
+    }
+    if (s.pending?.eventId === 'parar_apostas') s.pending = rebuildStop(s as GameState, p, 'parar_apostas');
     return s;
   },
 };

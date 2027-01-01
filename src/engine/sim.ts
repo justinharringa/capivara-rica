@@ -43,7 +43,7 @@ export function newGame(opts: NewGameOptions, p: Params): GameState {
   const { seed, startAge } = opts;
   const adult = startAge >= 18;
   const s: GameState = {
-    version: 4,
+    version: 5,
     seed,
     startAge,
     month: 0,
@@ -282,7 +282,12 @@ function growBets(s: GameState, p: Params): void {
   const average = priced(s, Math.round(p.betsMeanMonthlyLoss / p.betsExpectedLoss));
   if (s.standing.bets >= average) return;
   s.standing.bets = Math.min(average, s.standing.bets + Math.round((average - entry) / BETS_GROWTH_MONTHS));
-  if (s.flags.betsMonths! % 12 === 0) log(s, 'bad', 'apostas_subiram', { aposta: s.standing.bets });
+  // A diary line each time the stake doubles in real terms, so inflation alone never writes one.
+  const real = Math.round(s.standing.bets / s.macro.priceIndex);
+  if (real >= 2 * (s.flags.betsNoted || p.betsStake)) {
+    s.flags.betsNoted = real;
+    log(s, 'bad', 'apostas_subiram', { aposta: s.standing.bets });
+  }
 }
 
 /** In the red the padaria waits: no cost and no lift until the account is positive again. */
@@ -497,13 +502,19 @@ export function stepMonth(s: GameState, p: Params): void {
     const lost = Math.round(stake * p.betsExpectedLoss);
     s.cash -= lost;
     summary.betsLost = lost;
-    // What the same money would be worth in a CDB, for the end screen: the loss compounds too.
-    s.flags.betsForgone = (s.flags.betsForgone ?? s.flags.betsLostTotal ?? 0) + lost;
-    s.flags.betsLostReal = (s.flags.betsLostReal ?? Math.round((s.flags.betsLostTotal ?? 0) / s.macro.priceIndex)) + Math.round(lost / s.macro.priceIndex);
-    s.flags.betsLostTotal = (s.flags.betsLostTotal ?? 0) + lost;
-    s.flags.betsMonths = (s.flags.betsMonths ?? 0) + 1;
-    growBets(s, p);
-  } else if (s.flags.betsMonths) s.flags.betsMonths = 0;
+    // A month with no money to bet neither counts nor feeds the habit.
+    if (lost > 0) {
+      // What the same money would be worth in a CDB, for the end screen: the loss compounds too.
+      s.flags.betsForgone = (s.flags.betsForgone ?? 0) + lost;
+      s.flags.betsLostReal = (s.flags.betsLostReal ?? 0) + Math.round(lost / s.macro.priceIndex);
+      s.flags.betsLostTotal = (s.flags.betsLostTotal ?? 0) + lost;
+      s.flags.betsMonths = (s.flags.betsMonths ?? 0) + 1;
+      growBets(s, p);
+    }
+  } else if (s.flags.betsMonths) {
+    s.flags.betsMonths = 0;
+    s.flags.betsNoted = 0;
+  }
   if (s.flags.betsForgone) s.flags.betsForgone = Math.round(s.flags.betsForgone * (1 + monthlyRate(s, p, 'cdb')));
 
   // 6. Standing order: put away a share of what is left.

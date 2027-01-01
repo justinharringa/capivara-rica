@@ -157,8 +157,9 @@ export function costliestDecisions(s: GameState, p: Params, policy: Policy, n = 
     if (cost > 0) out.push({ month: a.month, ageMonths: cf.ageMonths, eventId: a.eventId, choiceId: a.choiceId, ghostChoiceId: f.alt, cost });
   }
   out.sort((x, y) => y.cost - x.cost);
-  // Starting to bet and each time the player kept going are one habit: list its costliest moment
-  // once, so it does not take all the places.
+  // Starting to bet and each time the player kept going are one habit: list only its
+  // costliest moment, so it does not take all the places. Its cost is that one decision's: later offers
+  // still get the player's own answer.
   const betting = (d: DecisionCost): boolean => d.eventId === 'tigrinho' || d.eventId === 'parar_apostas';
   const worstBet = out.find(betting);
   return out.filter((d) => !betting(d) || d === worstBet).slice(0, n);

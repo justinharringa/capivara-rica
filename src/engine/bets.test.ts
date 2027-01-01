@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { brParams } from './testParams';
 import { choose, newGame, runWithPolicy, score, setStanding, stepMonth, type Policy } from './sim';
 import { capivaraPolicy } from './policies';
+import { migrateSave } from './migrate';
 import { costliestDecisions, replay } from './review';
 import { START_AGES, type GameState } from './state';
 
@@ -76,5 +77,67 @@ describe('a monthly bet costs what it costs in real life', () => {
     expect(t.flags.betsMonths).toBe(0);
     // The money that is gone would have kept growing.
     expect(t.flags.betsForgone!).toBeGreaterThan(lost!);
+  });
+
+  it('the stake is about half way after a year, and the diary notes doublings, not inflation', () => {
+    const s = life(18);
+    months(s, 12);
+    const target = p.betsMeanMonthlyLoss / p.betsExpectedLoss;
+    const real = s.standing.bets / s.macro.priceIndex;
+    expect(real).toBeGreaterThan(target * 0.4);
+    expect(real).toBeLessThan(target * 0.7);
+    months(s, 100);
+    const notes = s.log.filter((e) => e.key === 'apostas_subiram').length;
+    expect(notes).toBeGreaterThanOrEqual(2);
+    expect(notes).toBeLessThanOrEqual(4);
+  });
+
+  it('the talk never takes the place of a random event, and waits for six months of betting', () => {
+    const s = life(18);
+    let asked = 0;
+    for (let i = 0; i < 40; i += 1) {
+      s.pending = null;
+      s.cash = 1000000;
+      const before = s.lastRandomStopMonth;
+      stepMonth(s, p);
+      if (s.pending && (s.pending as { eventId: string }).eventId === 'parar_apostas') {
+        asked += 1;
+        expect(s.lastRandomStopMonth).toBe(before);
+        expect(s.flags.betsMonths).toBeGreaterThanOrEqual(6);
+        choose(s, p, 'continuar');
+      }
+    }
+    expect(asked).toBeGreaterThan(0);
+  });
+
+  it('keeps the loss in start-year reais, month by month', () => {
+    const s = life(18);
+    let sum = 0;
+    for (let i = 0; i < 40; i += 1) {
+      months(s, 1);
+      sum += s.lastMonth!.betsLost / s.macro.priceIndex;
+    }
+    expect(s.flags.betsLostReal! / sum).toBeGreaterThan(0.98);
+    expect(s.flags.betsLostTotal!).toBeGreaterThan(s.flags.betsLostReal! * 1.02);
+  });
+
+  it('a month without money is not a month of betting', () => {
+    const s = life(18);
+    s.cash = -5000000;
+    stepMonth(s, p);
+    expect(s.lastMonth!.betsLost).toBe(0);
+    expect(s.flags.betsMonths ?? 0).toBe(0);
+    expect(s.standing.bets).toBe(p.betsStake);
+  });
+
+  it('a v4 save with past losses keeps them, and an open talk about stopping gains its numbers', () => {
+    const s = life(18);
+    s.version = 4;
+    s.flags.betsLostTotal = 50000;
+    s.pending = { eventId: 'parar_apostas', choices: [{ id: 'parar', tags: [] }], vars: { perdido: 50000 } };
+    const m = migrateSave(s, p)!;
+    expect(m.flags.betsForgone).toBe(50000);
+    expect(m.flags.betsLostReal).toBe(50000);
+    expect(m.pending!.vars).toEqual({ perdido: 50000, aposta: p.betsStake, perda: Math.round(p.betsStake * p.betsExpectedLoss) });
   });
 });
