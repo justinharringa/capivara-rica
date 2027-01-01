@@ -269,6 +269,12 @@ export function lifestyleMood(s: GameState, p: Params): number {
   return l === 'economico' ? -5 : l === 'folgado' ? 5 : 0;
 }
 
+/** A coxinha and a drink every Friday: one school day in five of the daily cantina. */
+export const fridayTreatCost = (s: GameState, p: Params): Centavos => priced(s, Math.round((p.lanchePrice * p.schoolDaysPerMonth) / 5));
+
+/** In the red the padaria waits: no cost and no lift until the account is positive again. */
+export const hasFridayTreat = (s: GameState): boolean => s.standing.lanche === 'sexta' && s.cash >= 0;
+
 export function monthlyFixedCosts(s: GameState, p: Params): Centavos {
   let total = leisureCost(s, p);
   if (!isAdult(s) && s.standing.lanche === 'compra') {
@@ -277,6 +283,7 @@ export function monthlyFixedCosts(s: GameState, p: Params): Centavos {
     const cantina = priced(s, p.lanchePrice * p.schoolDaysPerMonth);
     total += s.career.job === 'nenhum' ? Math.min(cantina, monthlyIncome(s, p)) : cantina;
   }
+  if (hasFridayTreat(s)) total += fridayTreatCost(s, p);
   if (s.hasPhone) total += priced(s, p.phonePlan);
   if (isAdult(s)) {
     if (s.living === 'sozinho') {
@@ -392,6 +399,9 @@ export function stepMonth(s: GameState, p: Params): void {
 
   // 1. Income.
   const income = monthlyIncome(s, p);
+  // Priced before the pay lands: whether the Friday treat is on hold depends on the balance the
+  // player was looking at, not on the few days a salary keeps an overdrawn account positive.
+  const costs = monthlyFixedCosts(s, p);
   s.cash += income;
   summary.income = income;
   if (s.career.job !== 'nenhum') s.career.monthsInJob += 1;
@@ -416,7 +426,6 @@ export function stepMonth(s: GameState, p: Params): void {
   }
 
   // 2. Compulsory costs.
-  const costs = monthlyFixedCosts(s, p);
   s.cash -= costs;
   summary.costs = costs;
   s.stats.leisureSpent += leisureCost(s, p);

@@ -4,7 +4,7 @@
   import { isAdult, LIFESTYLES } from '$engine/state';
   import type { SaveTarget, CardPolicy, Lifestyle } from '$engine/state';
   import { formatBRL } from '$engine/money';
-  import { leisureCost } from '$engine/sim';
+  import { fridayTreatCost, hasFridayTreat, leisureCost } from '$engine/sim';
   import { t, strings } from '$lib/content';
   import Help from './Help.svelte';
 
@@ -59,10 +59,20 @@
     {#if !isAdult(s)}
       <label>
         <span>{ui('lanche')}<Help id="lanche" label={ui('lanche')} /></span>
-        <select value={s.standing.lanche} onchange={(e) => game.updateStanding({ lanche: (e.target as HTMLSelectElement).value as 'compra' | 'casa' })}>
+        <select value={s.standing.lanche} onchange={(e) => game.updateStanding({ lanche: (e.target as HTMLSelectElement).value as 'compra' | 'sexta' | 'casa' })}>
           <option value="compra">{ui('lancheCompra')}</option>
+          <option value="sexta">{ui('lancheSexta')} ({formatBRL(fridayTreatCost(s, params))}/mês)</option>
           <option value="casa">{ui('lancheCasa')}</option>
         </select>
+      </label>
+    {:else}
+      <label>
+        <span>{ui('coxinha')}<Help id="coxinha" label={ui('coxinha')} /></span>
+        <select value={s.standing.lanche === 'sexta' ? 'sexta' : 'casa'} onchange={(e) => game.updateStanding({ lanche: (e.target as HTMLSelectElement).value as 'sexta' | 'casa' })}>
+          <option value="sexta">{ui('coxinhaSim')} ({formatBRL(fridayTreatCost(s, params))}/mês)</option>
+          <option value="casa">{ui('coxinhaNao')}</option>
+        </select>
+        {#if s.standing.lanche === 'sexta' && !hasFridayTreat(s)}<span class="small muted">{ui('coxinhaPausa')}</span>{/if}
       </label>
     {/if}
     {#if s.standing.bets > 0}
@@ -81,11 +91,18 @@
   }
   .form {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
     margin-top: 12px;
   }
   label {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 4px;
+  }
+  /* A select is as wide as its longest option unless told otherwise, and pushes the page sideways. */
+  select {
+    width: 100%;
+    min-width: 0;
   }
 </style>

@@ -141,6 +141,8 @@ export function costliestDecisions(s: GameState, p: Params, policy: Policy, n = 
     const a = s.actions[index]!;
     if (a.kind !== 'choice' || !state.pending) return;
     const alt = taggedChoice(state.pending);
+    // Skipping the Friday treat only saves money; any cost found here is a later event shifting.
+    if (alt === 'sexta' && a.choiceId !== 'cantina') return;
     if (alt && alt !== a.choiceId) forks.push({ index, before: structuredClone(state), alt });
   });
   if (!replayed || !replayed.ended || score(replayed) !== score(s)) return null;

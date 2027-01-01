@@ -3,7 +3,7 @@ import type { GameState, HistoryPoint } from './state';
 import { isAdult } from './state';
 import { clamp } from './rng';
 import { spendable } from './investments';
-import { comprometimento, lifestyleMood, log, monthlyFixedCosts, committedMonthly } from './sim';
+import { comprometimento, hasFridayTreat, lifestyleMood, log, monthlyFixedCosts, committedMonthly } from './sim';
 import { isNegativado } from './state';
 
 /**
@@ -22,7 +22,7 @@ export const LOW_MONTHS_TO_STOP = 3;
 /** Saving at least this share of every surplus leaves nothing for the player. */
 export const TIGHT_SAVE_PCT = 0.8;
 
-export type WellbeingFactorId = 'estilo' | 'turma' | 'bico' | 'apoio' | 'reserva' | 'companhia' | 'aperto' | 'parcelas' | 'dupla' | 'vermelho' | 'nome' | 'apostas' | 'pais';
+export type WellbeingFactorId = 'estilo' | 'turma' | 'coxinha' | 'bico' | 'apoio' | 'reserva' | 'companhia' | 'aperto' | 'parcelas' | 'dupla' | 'vermelho' | 'nome' | 'apostas' | 'pais';
 export interface WellbeingFactor {
   id: WellbeingFactorId;
   delta: number;
@@ -41,6 +41,8 @@ export function wellbeingFactors(s: GameState, p: Params): WellbeingFactor[] {
     if (delta !== 0) out.push({ id, delta });
   };
   add('turma', s.flags.habito === HABIT.turma && !doesGigs(s) ? 8 : 0);
+  // Once a week is a small party. Every day is routine, so the daily cantina moves nothing.
+  add('coxinha', hasFridayTreat(s) ? 3 : 0);
   add('apoio', s.month < (s.flags.apoioAte ?? 0) ? 6 : 0);
   if (isAdult(s)) {
     const bills = monthlyFixedCosts(s, p) + committedMonthly(s, p);

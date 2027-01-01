@@ -90,7 +90,8 @@ export interface Standing {
   /** Share of positive monthly surplus to put away, 0..1. */
   savePct: number;
   saveInto: SaveTarget;
-  lanche: 'compra' | 'casa';
+  /** `compra` and `casa` are about school; `sexta`, one treat a week, goes on into adult life. */
+  lanche: 'compra' | 'sexta' | 'casa';
   /** Monthly betting stake; 0 means none. */
   bets: Centavos;
   lifestyle: Lifestyle;

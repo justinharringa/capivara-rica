@@ -64,6 +64,9 @@ operacional do que o código implementa hoje e do que falta.
   agora: turma toda semana, apoio, reserva de 3 meses, dividir a casa, estilo de vida; contra,
   parcelas pesadas, conta no vermelho, nome sujo, trabalhar e estudar, guardar 80% ou mais, bicos (pagos todo mês, por um ano), apostas e
   os pais cobrindo a conta.
+  Coxinha de sexta (2027-01-01): opção no lanche da escola e, para o adulto que ainda não tem, uma
+  pergunta única. Um quinto do preço da cantina diária, +3 enquanto durar, em pausa com a conta no vermelho; a Capivara também come.
+  Comprar todo dia não soma nada: todo dia vira rotina.
   Compra é pico que passa; hábito muda a base. Abaixo de 40 o estudo anda na metade da velocidade,
   não há promoção e, depois de 3 meses, o jogo para e conversa (`esgotamento`, saída gratuita).
   A tela mostra cada fator, o bem-estar da Capivara ao lado, e o rosto dela segue o bem-estar

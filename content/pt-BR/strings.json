@@ -32,6 +32,11 @@
     "lanche": "Lanche",
     "lancheCompra": "Cantina",
     "lancheCasa": "De casa",
+    "lancheSexta": "Coxinha na sexta",
+    "coxinha": "Coxinha de sexta",
+    "coxinhaSim": "Toda sexta",
+    "coxinhaNao": "Agora não",
+    "coxinhaPausa": "Em pausa: sua conta está no vermelho.",
     "bets": "Apostas",
     "stopBets": "Parar de apostar",
     "cofrinho": "Cofrinho (0%)",
@@ -184,6 +189,7 @@
     "wbFactors": {
       "estilo": "estilo de vida",
       "turma": "turma toda semana",
+      "coxinha": "coxinha de sexta",
       "bico": "fins de semana de bico",
       "apoio": "apoio de quem te ouve",
       "reserva": "reserva de 3 meses",
@@ -223,6 +229,7 @@
     "codaLong": "Aos {idade}: {valor}, dos quais {juros} são juros sobre juros.",
     "codaNote": "Em reais de hoje, antes do imposto, a no máximo {taxa}% ao ano acima da inflação.",
     "splitBase": "O que você já tinha aos 30 + novos depósitos",
+    "splitBaseOnly": "O que você já tinha aos 30",
     "splitBaseInterest": "Juros sobre esse valor",
     "codaBodyNoSaving": "Hoje você não está guardando nada por mês. Se você só deixar o que já tem em {onde}, quanto acha que terá aos 40? Chuta antes de ver.",
     "codaBodyStart": "Você chegou aos 30 sem nada investido. Dá pra começar agora: com {mensal} por mês em {onde}, quanto acha que terá aos 40? Chuta antes de ver.",
@@ -276,7 +283,8 @@
     "saveInto": "Cofrinho rende zero. Poupança rende pouco e não paga imposto. Tesouro Selic e CDB rendem a Selic/CDI, com imposto sobre o ganho no resgate.",
     "lifestyle": "Rolê, roupa, transporte: um gasto todo mês pra quem tem salário. Folgado custa mais e deixa você mais feliz; econômico, o contrário.",
     "cardPolicy": "Pagar tudo custa zero. Pagar o mínimo joga o resto no rotativo, uns 15% ao mês. Parcelar custa menos, mas ainda é juro.",
-    "lanche": "Comprar na cantina custa todo dia letivo; levar de casa não custa nada e pesa um pouco no bem-estar.",
+    "lanche": "Comprar na cantina custa todo dia letivo. Levar de casa não custa nada. Coxinha só na sexta custa um quinto da cantina e puxa seu bem-estar pra cima. Todo dia vira rotina e não muda nada.",
+    "coxinha": "Uma coxinha com suco por semana. Custa pouco por mês e puxa seu bem-estar pra cima. Com a conta no vermelho, ela espera.",
     "fgts": "Os 8% que o patrão deposita todo mês numa conta no seu nome (2% para aprendiz). Fica travado: só sai se você for demitido sem justa causa, com 40% a mais. Conta no patrimônio."
   }
 }
