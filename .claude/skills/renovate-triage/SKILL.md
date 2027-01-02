@@ -131,8 +131,10 @@ TypeScript 7 and stops heading its README section "TypeScript 7 (experimental)".
 appears on.** It reads the installed svelte-check, so it fires first on the PR that
 bumps svelte-check: normally the grouped `npm dev dependencies` PR, whose auto-merge
 then stalls with every update in it, while `main` and other PRs stay green. The owner
-deletes the rule in its own PR to `main` (which passes, with no ceiling left), then
-the group PR is rebased.
+reads that README section. If the support is stable, delete the rule in its own PR to
+`main` (which passes, with no ceiling left), then rebase the group PR. If only the
+heading was reworded, update it in `scripts/check-ceilings.ts` in a PR that also bumps
+svelte-check: on its own it would fail against the older README `main` still has.
 
 ## Phase 1: Classify
 
@@ -288,7 +290,7 @@ attended run:
   improvise a different browser driver in its place: if that step did not
   run, hold the PR.
 - **A red `ceilings` step** (see Phase 0) is notified once, on the day it
-  first appears, as the TypeScript ceiling being ready to lift. It holds the
+  first appears, as the TypeScript ceiling needing a look (see Phase 0). It holds the
   PR that bumps svelte-check, and everything grouped with it, until the owner acts.
 - **Auto-merged PRs deploy too, with nobody verifying them.** Once per run, read
   the newest `Deploy` run on `main`: if it failed, or the live site fails the

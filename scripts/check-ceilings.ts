@@ -81,7 +81,9 @@ for (const rule of ceilings) {
       `typescript <7: svelte-check ${svelteCheck.version} peer typescript "${range}" -> ${admits7 ? 'ADMITS 7' : 'below 7'}${experimental ? ', README says experimental' : ''}`,
     );
     if (admits7 && !experimental) {
-      console.error('✗ svelte-check now supports TypeScript 7 without calling it experimental: delete the `typescript` allowedVersions rule in renovate.json');
+      console.error(
+        '✗ svelte-check admits TypeScript 7 and its README heading "## TypeScript 7 (experimental)" is gone. Read that section: if the support is stable, delete the `typescript` allowedVersions rule in renovate.json; if not, update the heading in this script',
+      );
       failed = true;
     }
     continue;

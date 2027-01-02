@@ -90,7 +90,7 @@
       "automerge": true
     },
     {
-      "description": "TypeScript stays below 7 while svelte-check calls its TypeScript 7 support experimental. The first ceiling was lifted on 2026-12-13 because svelte-check 4.8.0's peer range admitted 7, but that support still needs @sveltejs/ts-content-mapper and a tsconfig `contentMappers` entry, and the README says results can differ from the default mode (#69 failed `npm run check` for that reason). This is a CEILING, so it ships with a lifter: scripts/check-ceilings.ts fails CI once the installed svelte-check both admits TypeScript 7 and no longer heads its README section 'TypeScript 7 (experimental)', which is the signal to delete this rule.",
+      "description": "TypeScript stays below 7 while svelte-check calls its TypeScript 7 support experimental. The first ceiling was lifted on 2026-12-13 because svelte-check 4.8.0's peer range admitted 7, but that support still needs @sveltejs/ts-content-mapper and a tsconfig `contentMappers` entry, and the README says results can differ from the default mode (#69 failed `npm run check` for that reason). This is a CEILING, so it ships with a lifter: scripts/check-ceilings.ts fails CI once the installed svelte-check both admits TypeScript 7 and no longer heads its README section 'TypeScript 7 (experimental)', which is the signal to read that section, then delete this rule if the support is stable or update the heading in the script if it is not.",
       "matchDepNames": [
         "typescript"
       ],
