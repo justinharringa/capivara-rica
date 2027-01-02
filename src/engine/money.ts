@@ -80,5 +80,8 @@ export function instalment(principal: Centavos, rateMonthly: number, n: number):
 
 const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 export const formatBRL = (c: Centavos): string => brl.format(c / 100);
+const brlWhole = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+/** Whole reais, for a projection read at a glance. */
+export const formatBRLWhole = (c: Centavos): string => brlWhole.format(c / 100);
 export const formatPct = (rate: number, digits = 1): string =>
   `${(rate * 100).toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits })}%`;

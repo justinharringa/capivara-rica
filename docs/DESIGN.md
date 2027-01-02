@@ -93,6 +93,9 @@ operacional do que o código implementa hoje e do que falta.
   gráfico que separa depósitos, juros e juros sobre juros na primeira aplicação e no fim, horizonte
   de 40, 50 e 60 anos com taxa real limitada à de longo prazo (`realRateLongRun`), e marcos no
   diário quando os juros do mês pagam um lanche, o celular, uma cesta básica.
+  O lanche da escola (2027-01-02, pedido do Justin): cada opção mostra, numa linha curta, quanto o dinheiro da
+  cantina vira em 1 e em 4 anos se for guardado. Conta o que a cantina tira de verdade (nunca mais que a
+  mesada), e a coxinha de sexta tem linha própria: a lição não é "nunca compre um lanche".
 - Toda ação do jogador (escolha, ordem mensal, política do cartão, depósito, resgate) fica no
   `actions` do save, o que torna uma vida reproduzível a partir da semente.
 

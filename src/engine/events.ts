@@ -26,6 +26,8 @@ import {
   startChapter,
   atChapterBoundary,
   fridayTreatCost,
+  cantinaCost,
+  lunchSavings,
 } from './sim';
 import { chapterOf, CHAPTERS } from './state';
 import { BICO_MONTHS, HABIT, HOBBIES, LOW_MONTHS_TO_STOP, averageWellbeing, doesGigs, hobbyLift, hobbyOf, isExhausted, type HobbyId } from './wellbeing';
@@ -244,7 +246,21 @@ export const EVENTS: EventDef[] = [
     // 14 used to skip the question and pay the default cantina for four years.
     passthrough: true,
     eligible: ({ s }) => !isAdult(s),
-    vars: ({ s, p }) => ({ cantina: priced(s, p.lanchePrice * p.schoolDaysPerMonth), sexta: fridayTreatCost(s, p), mesada: monthlyIncome(s, p) }),
+    vars: ({ s, p }) => {
+      const sexta = fridayTreatCost(s, p);
+      // Each box shows what its answer keeps of the cantina money, saved for 1 and for 4 years.
+      const casa = cantinaCost(s, p);
+      return {
+        cantina: priced(s, p.lanchePrice * p.schoolDaysPerMonth),
+        sexta,
+        mesada: monthlyIncome(s, p),
+        casaAno1: lunchSavings(casa, 1, p),
+        casaAno4: lunchSavings(casa, 4, p),
+        sextaAno1: lunchSavings(casa - sexta, 1, p),
+        sextaAno4: lunchSavings(casa - sexta, 4, p),
+        taxa: Math.round(p.realRateLongRun * 100),
+      };
+    },
     choices: [
       { id: 'cantina', apply: ({ s }) => setStanding(s, { lanche: 'compra' }) },
       // The Capivara's pick: a small joy that fits the budget. She does not only think about money.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { brParams } from './testParams';
-import { canCommit, newGame, monthlyFixedCosts, monthlyIncome, stepMonth, choose, runWithPolicy, score, setStanding } from './sim';
+import { lunchSavings, canCommit, newGame, monthlyFixedCosts, monthlyIncome, stepMonth, choose, runWithPolicy, score, setStanding } from './sim';
 import { capivaraPolicy, chooseByTags } from './policies';
 import { netPay } from './career';
 import { costliestDecisions } from './review';
@@ -318,6 +318,27 @@ describe('compound interest, split by origin', () => {
     const v = ev('duas_capivaras').vars!({ s, p });
     expect(Number(v.cedo) / Number(v.tarde)).toBeCloseTo(Math.pow(1 + p.realRateLongRun, 10), 3);
     expect(Number(v.tarde)).toBeGreaterThan(Number(v.depositado));
+  });
+
+  it('the lunch money saved is what the cantina would really take, for a child, a teen and a teen with a job', () => {
+    const kid = newGame({ seed: 6, startAge: 10 }, p);
+    const teen = newGame({ seed: 6, startAge: 14 }, p);
+    const worker = newGame({ seed: 6, startAge: 14 }, p);
+    worker.career.job = 'aprendiz';
+    worker.career.salary = 80000;
+    const full = p.lanchePrice * p.schoolDaysPerMonth;
+    for (const [s, gasto] of [[kid, p.mesadaMonthly], [teen, p.mesadaMonthly + 4 * p.mesadaYearlyStep], [worker, full]] as const) {
+      const v = ev('lanche').vars!({ s, p });
+      const friday = (p.lanchePrice * p.schoolDaysPerMonth) / 5;
+      expect([v.casaAno1, v.casaAno4, v.sextaAno1, v.sextaAno4]).toEqual([[gasto, 1], [gasto, 4], [gasto - friday, 1], [gasto - friday, 4]].map(([m, y]) => lunchSavings(m!, y!, p)));
+      setStanding(s, { lanche: 'casa' });
+      const home = monthlyFixedCosts(s, p);
+      setStanding(s, { lanche: 'compra' });
+      expect(monthlyFixedCosts(s, p) - home).toBe(gasto);
+    }
+    const interest = (years: number) => lunchSavings(p.mesadaMonthly, years, p) - p.mesadaMonthly * 12 * years;
+    expect(interest(1)).toBeGreaterThan(0);
+    expect(interest(4)).toBeGreaterThan(4 * interest(1));
   });
 
   it('is asked once in every life, and answering changes nothing but the diary', () => {
