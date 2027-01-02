@@ -39,6 +39,20 @@ describe('the store while months are running', () => {
 });
 
 describe('the outcome card', () => {
+  it('shows how to save the lunch money before the job offer a 14-year-old gets in the same month', async () => {
+    for (const [choice, first] of [['casa', true], ['sexta', true], ['cantina', false]] as const) {
+      const g = new Game();
+      g.start(14, true);
+      await g.choose(choice);
+      expect(g.state!.pending!.eventId).toBe('aprendiz');
+      expect(g.outcomeFirst, choice).toBe(first);
+      g.dismissOutcome();
+      expect(g.outcomeFirst).toBe(false);
+      await g.choose(g.state!.pending!.choices[0]!.id);
+      expect(g.outcomeFirst).toBe(false);
+    }
+  });
+
   it('never corrects which hobby the player took, nor the answer to Grandma', async () => {
     for (const [stop, choice, ghost] of [['hobby', 'futebol', null], ['hobby', 'cozinha', 'cozinha'], ['domingo_vovo', 'sem_vovo', null], ['domingo_vovo', 'todo', 'todo']] as const) {
       const g = new Game();

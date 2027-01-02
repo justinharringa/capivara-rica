@@ -1,13 +1,13 @@
 <script lang="ts">
-  import { help, ui } from '$lib/content';
+  import { help, t, ui } from '$lib/content';
 
   /**
    * A tappable ℹ️ that opens a one-line explanation inline. Hover tooltips do not exist on
    * phones. With `showText` false the parent renders the paragraph itself (where it wants it)
    * and reads `open` through the bindable prop.
    */
-  let { id, label, open = $bindable(false), showText = true }: { id: string; label: string; open?: boolean; showText?: boolean } = $props();
-  const text = $derived(help(id));
+  let { id, label, open = $bindable(false), showText = true, vars = {} }: { id: string; label: string; open?: boolean; showText?: boolean; vars?: Record<string, string | number> } = $props();
+  const text = $derived(t(help(id), vars));
 </script>
 
 {#if text}

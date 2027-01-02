@@ -58,7 +58,7 @@
     {/if}
     {#if !isAdult(s)}
       <label>
-        <span>{ui('lanche')}<Help id="lanche" label={ui('lanche')} /></span>
+        <span>{ui('lanche')}<Help id="lanche" label={ui('lanche')} vars={{ taxa: (params.realRateLongRun * 100).toLocaleString('pt-BR') }} /></span>
         <select value={s.standing.lanche} onchange={(e) => game.updateStanding({ lanche: (e.target as HTMLSelectElement).value as 'compra' | 'sexta' | 'casa' })}>
           <option value="compra">{ui('lancheCompra')}</option>
           <option value="sexta">{ui('lancheSexta')} ({formatBRL(fridayTreatCost(s, params))}/mês)</option>

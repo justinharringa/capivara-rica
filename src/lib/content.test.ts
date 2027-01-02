@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { brParams } from '$engine/testParams';
 import { newGame, runWithPolicy } from '$engine/sim';
 import { capivaraPolicy, gastaoPolicy } from '$engine/policies';
-import { events, t } from './content';
+import { events, hasSavings, strings, t } from './content';
 
 const p = brParams();
 
@@ -13,7 +13,13 @@ describe('texts as the player reads them', () => {
     const { choices, savingsNote } = events.lanche!;
     const lines = [savingsNote!, ...['cantina', 'sexta', 'casa'].map((c) => choices[c]!.savings!)].map((x) => t(x, s.pending!.vars));
     for (const line of lines) expect(line).not.toMatch(/\{\w+\}|,\d\d/);
-    expect(lines[3]).toMatch(/R\$\s1\.725 em 1 ano · R\$\s7\.436 em 4 anos/);
+    expect(lines[0]).toMatch(/R\$\s532 dos R\$\s5\.524/);
+    expect(lines[3]).toMatch(/R\$\s1\.725\sem\s1\sano · R\$\s7\.436\sem\s4\sanos/);
+    // A question left open in an older build lacks some of the numbers: no note, no lines.
+    const { sextaJuros4, ...older } = s.pending!.vars;
+    expect(sextaJuros4).toBeDefined();
+    expect([hasSavings(s.pending!.vars), hasSavings(older)]).toEqual([true, false]);
+    expect(strings.help.lanche).toContain('{taxa}%');
   });
 
   it('no placeholder is left raw, and no large amount shows up as bare centavos', () => {
