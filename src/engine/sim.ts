@@ -1,4 +1,4 @@
-import { type Centavos, instalment, interestOn, futureValueOfSeries } from './money';
+import { type Centavos, annualToMonthly, instalment, interestOn, futureValueOfSeries } from './money';
 import type { Params } from './params';
 import { initRng, random, randomNormal, clamp } from './rng';
 import {
@@ -272,6 +272,20 @@ export function lifestyleMood(s: GameState, p: Params): number {
 /** A coxinha and a drink every Friday: one school day in five of the daily cantina. */
 export const fridayTreatCost = (s: GameState, p: Params): Centavos => priced(s, Math.round((p.lanchePrice * p.schoolDaysPerMonth) / 5));
 
+/**
+ * What buying at the cantina every school day really takes from a month. A child on a mesada buys
+ * on the days the money allows: the cantina cannot cost more than what comes in (a sourced R$ 9
+ * snack on 20 days is R$ 180 against a R$ 100 mesada).
+ */
+export function cantinaCost(s: GameState, p: Params): Centavos {
+  const full = priced(s, p.lanchePrice * p.schoolDaysPerMonth);
+  return s.career.job === 'nenhum' ? Math.min(full, monthlyIncome(s, p)) : full;
+}
+
+/** Lunch money saved every month for some years instead of spent at the cantina, in today's reais. */
+export const lunchSavings = (monthly: Centavos, years: number, p: Params): Centavos =>
+  futureValueOfSeries(monthly, annualToMonthly(p.realRateLongRun), years * 12);
+
 /** Months an adult's monthly bet takes to grow from the entry stake to the average bettor's. */
 const BETS_GROWTH_MONTHS = 24;
 
@@ -295,12 +309,7 @@ export const hasFridayTreat = (s: GameState): boolean => s.standing.lanche === '
 
 export function monthlyFixedCosts(s: GameState, p: Params): Centavos {
   let total = leisureCost(s, p);
-  if (!isAdult(s) && s.standing.lanche === 'compra') {
-    // A child on a mesada buys on the days the money allows: the cantina cannot cost more
-    // than what comes in (a sourced R$ 9 snack on 20 days is R$ 180 against a R$ 100 mesada).
-    const cantina = priced(s, p.lanchePrice * p.schoolDaysPerMonth);
-    total += s.career.job === 'nenhum' ? Math.min(cantina, monthlyIncome(s, p)) : cantina;
-  }
+  if (!isAdult(s) && s.standing.lanche === 'compra') total += cantinaCost(s, p);
   if (hasFridayTreat(s)) total += fridayTreatCost(s, p);
   if (s.hasPhone) total += priced(s, p.phonePlan);
   if (isAdult(s)) {

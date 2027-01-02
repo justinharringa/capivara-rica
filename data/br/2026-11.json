@@ -871,7 +871,7 @@
       "asOf": "2025-12",
       "source": "https://www.infomoney.com.br/economia/taxa-juro-neutra-brasil-kanczuk-asa-selic-2026/",
       "status": "secondary",
-      "note": "Rate above inflation for projections of 10 years or more. InfoMoney (16/12/2025) reports the Banco Central's neutral real rate estimate as 5%; the cited economist argues for 8%. The December 2026 RPM was opened but the figure was not found in the text that rendered. Before income tax."
+      "note": "Rate above inflation for projections of 10 years or more, and for the 1 and 4 year school lunch example. InfoMoney (16/12/2025) reports the Banco Central's neutral real rate estimate as 5%; the cited economist argues for 8%. The December 2026 RPM was opened but the figure was not found in the text that rendered. Before income tax."
     },
     "snowballMonthly": {
       "value": 10000,
