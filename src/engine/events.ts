@@ -250,6 +250,7 @@ export const EVENTS: EventDef[] = [
       const sexta = fridayTreatCost(s, p);
       // Each box shows what its answer keeps of the cantina money, saved for 1 and for 4 years.
       const casa = cantinaCost(s, p);
+      const sextaAno4 = lunchSavings(casa - sexta, 4, p);
       return {
         cantina: priced(s, p.lanchePrice * p.schoolDaysPerMonth),
         sexta,
@@ -257,8 +258,9 @@ export const EVENTS: EventDef[] = [
         casaAno1: lunchSavings(casa, 1, p),
         casaAno4: lunchSavings(casa, 4, p),
         sextaAno1: lunchSavings(casa - sexta, 1, p),
-        sextaAno4: lunchSavings(casa - sexta, 4, p),
-        taxa: Math.round(p.realRateLongRun * 100),
+        sextaAno4,
+        // The part of it that nobody deposited.
+        sextaJuros4: sextaAno4 - (casa - sexta) * 48,
       };
     },
     choices: [

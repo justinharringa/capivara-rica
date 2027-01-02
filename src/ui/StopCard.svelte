@@ -1,6 +1,6 @@
 <script lang="ts">
   import { game } from '$lib/game.svelte';
-  import { events, t, ui } from '$lib/content';
+  import { events, hasSavings, t, ui } from '$lib/content';
   import type { SaveTarget, Stop } from '$engine/state';
   import { formatBRL, parseReais } from '$engine/money';
   import Chart from './Chart.svelte';
@@ -13,8 +13,7 @@
 
   let { stop }: { stop: Stop } = $props();
   const text = $derived(events[stop.eventId]);
-  // A lunch question saved by an older build has no projections: it keeps the plain boxes.
-  const hasSavings = $derived('casaAno1' in stop.vars);
+  const showSavings = $derived(hasSavings(stop.vars));
   const isChapter = $derived(stop.eventId === 'capitulo');
   const ghostNow = $derived(isChapter ? game.ghostNetWorthNow() : null);
   const you = $derived(isChapter ? game.state!.history : []);
@@ -81,7 +80,7 @@
       {/if}
     {/if}
     <p class="capi-line"><span aria-hidden="true">🐾</span> {t(text?.capi ?? '', stop.vars)}</p>
-    {#if hasSavings && text?.savingsNote}<p class="small muted">{t(text.savingsNote, stop.vars)}</p>{/if}
+    {#if showSavings && text?.savingsNote}<p class="small muted">{t(text.savingsNote, stop.vars)}</p>{/if}
     <div class="choices">
       {#each stop.choices as c (c.id)}
         {@const ct = text?.choices[c.id]}
@@ -90,7 +89,7 @@
           {#if ct?.detail}
             <span class="small muted">{t(ct.detail, { ...stop.vars, ...(c.vars ?? {}) })}</span>
           {/if}
-          {#if hasSavings && ct?.savings}<span class="small">{t(ct.savings, stop.vars)}</span>{/if}
+          {#if showSavings && ct?.savings}<span class="small"><span aria-hidden="true">💰</span> {t(ct.savings, stop.vars)}</span>{/if}
         </button>
       {/each}
     </div>

@@ -29,23 +29,24 @@
     "title": "O lanche da escola",
     "body": "Sua mesada é {mesada} por mês. Comprar na cantina todo dia custa {cantina}. Levar de casa custa zero e um pouco de orgulho.",
     "capi": "A cantina não é vilã. Mas ela cobra todo dia, e todo dia é 20 vezes por mês. Eu espero a sexta, e a coxinha fica até mais gostosa.",
-    "savingsNote": "Quanto você junta guardando o dinheiro da cantina todo mês, a {taxa}% ao ano acima da inflação, antes do imposto. No cofrinho não rende.",
+    "savingsNote": "💰 Quanto você junta se guardar toda a sobra, todo mês, numa conta que rende. Na coxinha de sexta, {sextaJuros4} dos {sextaAno4} são juros. No cofrinho não tem juros.",
     "choices": {
       "cantina": {
         "label": "Comprar na cantina",
-        "detail": "{cantina} por mês",
-        "savings": "💰 Junta R$ 0"
+        "detail": "Leva a mesada inteira",
+        "savings": "R$ 0"
       },
       "sexta": {
         "label": "De casa, e coxinha na sexta",
-        "detail": "{sexta} por mês, com suco",
-        "savings": "💰 {sextaAno1} em 1 ano · {sextaAno4} em 4 anos",
-        "result": "Toda sexta tem coxinha. Custa bem menos que a cantina todo dia, e puxa seu bem-estar pra cima todo mês."
+        "detail": "{sexta} por mês, e mais bem-estar",
+        "savings": "{sextaAno1} em 1 ano · {sextaAno4} em 4 anos",
+        "result": "Toda sexta tem coxinha. Custa bem menos que a cantina todo dia, e puxa seu bem-estar pra cima todo mês. O que você não guardar fica “Na conta”, sem render. Pra juntar, aumente “Guardar do que sobra” nas Ordens mensais. Quando você abrir a conta no celular, o que guardar começa a render."
       },
       "casa": {
         "label": "Levar de casa",
-        "detail": "Sobra quase toda a mesada",
-        "savings": "💰 {casaAno1} em 1 ano · {casaAno4} em 4 anos"
+        "detail": "Sobra a mesada inteira",
+        "savings": "{casaAno1} em 1 ano · {casaAno4} em 4 anos",
+        "result": "O que você não guardar fica “Na conta”, sem render. Pra juntar, aumente “Guardar do que sobra” nas Ordens mensais. Quando você abrir a conta no celular, o que guardar começa a render."
       }
     }
   },

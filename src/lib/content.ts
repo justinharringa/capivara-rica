@@ -32,7 +32,7 @@ export const strings = stringsJson as unknown as {
 const NON_MONEY = new Set(['idade', 'chance', 'meses', 'anos', 'comprometido', 'guardando', 'minimo', 'start', 'capitulo', 'capitulos', 'aliquota', 'premio', 'bemEstar', 'taxa', 'pontos']);
 
 /** Projections, shown without centavos. */
-const WHOLE = new Set(['casaAno1', 'casaAno4', 'sextaAno1', 'sextaAno4']);
+const WHOLE = new Set(['casaAno1', 'casaAno4', 'sextaAno1', 'sextaAno4', 'sextaJuros4']);
 
 /** String vars that are keys into a strings.app table rather than literal text. */
 const STRING_TABLES: Record<string, Dict> = {
@@ -56,6 +56,9 @@ export function fmtVar(key: string, value: string | number): string {
 export function t(template: string, vars: Record<string, string | number> = {}): string {
   return template.replace(/\{(\w+)\}/g, (m, key: string) => (key in vars ? fmtVar(key, vars[key]!) : m));
 }
+
+/** A lunch question saved by an older build has no projections; its card keeps the plain boxes. */
+export const hasSavings = (vars: Record<string, string | number>): boolean => 'sextaJuros4' in vars;
 
 export const ui = (key: string): string => strings.app[key] ?? key;
 /** The ℹ️ text for a stat tile or a standing-order control, or '' when there is none. */
