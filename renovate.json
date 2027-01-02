@@ -90,6 +90,13 @@
       "automerge": true
     },
     {
+      "description": "TypeScript stays below 7 while svelte-check calls its TypeScript 7 support experimental. The first ceiling was lifted on 2026-12-13 because svelte-check 4.8.0's peer range admitted 7, but that support still needs @sveltejs/ts-content-mapper and a tsconfig `contentMappers` entry, and the README says results can differ from the default mode (#69 failed `npm run check` for that reason). This is a CEILING, so it ships with a lifter: scripts/check-ceilings.ts fails CI once the installed svelte-check both admits TypeScript 7 and no longer heads its README section 'TypeScript 7 (experimental)', which is the signal to delete this rule. Majors below the ceiling stay manual via the majors rule.",
+      "matchDepNames": [
+        "typescript"
+      ],
+      "allowedVersions": "<7"
+    },
+    {
       "description": "Node.js (.nvmrc) and @types/node move together, as one PR. Node is what CI and the deploy build run on, so a Node major is a build-environment change and stays manual (majors rule below). Placed after the devDependency rules so it wins for @types/node. engines.node in package.json names the same major as .nvmrc, held there by a step in ci.yml's `check` job rather than by Renovate: `rangeStrategy: bump` would raise the floor on every Node patch, and Renovate rejects rangeStrategy combined with matchUpdateTypes (a config error, which stops Renovate).",
       "matchDepNames": [
         "node",

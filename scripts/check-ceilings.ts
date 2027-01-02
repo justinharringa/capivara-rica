@@ -7,7 +7,9 @@
  *   node --experimental-strip-types scripts/check-ceilings.ts --self-test   # the range reader
  *
  * Ceilings known here:
- *   typescript <7  — lifted when svelte-check's peerDependencies admit TypeScript 7.
+ *   typescript <7  — lifted when svelte-check's peerDependencies admit TypeScript 7 and its README
+ *                    no longer calls that support experimental. A reworded heading also lifts it,
+ *                    so a change upstream gets a human look rather than a silent pin.
  */
 import { readFileSync } from 'node:fs';
 import semver from 'semver';
@@ -17,6 +19,9 @@ interface Rule { matchDepNames?: string[]; allowedVersions?: string }
 /** Does a peer range admit any 7.x release (prereleases included)? */
 export const admitsTs7 = (range: string): boolean =>
   range.trim() !== '' && semver.validRange(range) !== null && semver.intersects(range, '>=7.0.0-0', { includePrerelease: true });
+
+/** Does svelte-check's README still head its TypeScript 7 section as experimental? */
+export const ts7IsExperimental = (readme: string): boolean => /^#+ .*TypeScript 7.*experimental/im.test(readme);
 
 if (process.argv.includes('--self-test')) {
   const cases: Array<[string, boolean]> = [
@@ -39,7 +44,18 @@ if (process.argv.includes('--self-test')) {
       bad += 1;
     }
   }
-  console.log(bad ? `${bad} self-test failure(s)` : `${cases.length} range cases ok`);
+  const readmes: Array<[string, boolean]> = [
+    ['# svelte-check\n\n## TypeScript 7 (experimental)\n', true],
+    ['## TypeScript 7\n\nThe experimental flag is gone.', false],
+    ['', false],
+  ];
+  for (const [readme, expected] of readmes) {
+    if (ts7IsExperimental(readme) !== expected) {
+      console.error(`✗ README ${JSON.stringify(readme)}: expected experimental=${expected}`);
+      bad += 1;
+    }
+  }
+  console.log(bad ? `${bad} self-test failure(s)` : `${cases.length} range and ${readmes.length} README cases ok`);
   process.exit(bad ? 1 : 0);
 }
 
@@ -56,9 +72,12 @@ for (const rule of ceilings) {
     };
     const range = svelteCheck.peerDependencies?.typescript ?? '';
     const admits7 = admitsTs7(range);
-    console.log(`typescript <7: svelte-check ${svelteCheck.version} peer typescript "${range}" -> ${admits7 ? 'ADMITS 7' : 'below 7'}`);
-    if (admits7) {
-      console.error('✗ svelte-check now supports TypeScript 7: delete the `typescript` allowedVersions rule in renovate.json');
+    const experimental = ts7IsExperimental(readFileSync(new URL('../node_modules/svelte-check/README.md', import.meta.url), 'utf8'));
+    console.log(
+      `typescript <7: svelte-check ${svelteCheck.version} peer typescript "${range}" -> ${admits7 ? 'ADMITS 7' : 'below 7'}${experimental ? ', README says experimental' : ''}`,
+    );
+    if (admits7 && !experimental) {
+      console.error('✗ svelte-check now supports TypeScript 7 without calling it experimental: delete the `typescript` allowedVersions rule in renovate.json');
       failed = true;
     }
     continue;

@@ -125,8 +125,9 @@ available`; `gh api` REST works.
 Approval* section: `dependencyDashboardApproval` is off. TypeScript 7 produces
 no PR and no Dashboard entry at all, because `renovate.json` holds TypeScript
 below 7 with an `allowedVersions` ceiling. Its lifter is `npm run ceilings` in
-the `check` job, which fails the moment svelte-check's peer range admits
-TypeScript 7. **A red `ceilings` step is that signal, not a fault in the PR it
+the `check` job, which fails once the installed svelte-check both admits
+TypeScript 7 and stops heading its README section "TypeScript 7 (experimental)".
+**A red `ceilings` step is that signal, not a fault in the PR it
 appears on:** the owner lifts the ceiling, and every PR stays red until then.
 
 ## Phase 1: Classify
