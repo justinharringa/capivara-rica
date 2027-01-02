@@ -56,6 +56,12 @@
   const treatOff = $derived(treat !== 'ok' || game.busy);
   // One press, one coxinha: a double tap or a held key must not run past the warning unread.
   const TREAT_PAUSE_MS = 800;
+  // The next question's answers land where "Continuar" was: a double tap must not answer it unread.
+  let answersFrom = $state(0);
+  function continueToStop(e: MouseEvent) {
+    answersFrom = e.timeStamp + TREAT_PAUSE_MS;
+    game.dismissOutcome();
+  }
   let lastTreat = -Infinity;
   function eat(e: MouseEvent) {
     if (treatOff || e.timeStamp - lastTreat < TREAT_PAUSE_MS) return;
@@ -217,10 +223,10 @@
   {#if game.outcomeFirst && game.lastOutcome}
     <Outcome outcome={game.lastOutcome} />
     <div class="card row controls">
-      <button class="primary" onclick={() => game.dismissOutcome()}>{ui('outContinue')}</button>
+      <button class="primary" onclick={continueToStop}>{ui('outContinue')}</button>
     </div>
   {:else if s.pending}
-    <StopCard stop={s.pending} />
+    <StopCard stop={s.pending} {answersFrom} />
     {@render wellbeingLine()}
   {:else}
     {#if game.lastOutcome}

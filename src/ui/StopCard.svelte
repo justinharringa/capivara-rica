@@ -11,7 +11,8 @@
   import { params } from '$lib/game.svelte';
   import { seen, markSeen } from '$lib/seen';
 
-  let { stop }: { stop: Stop } = $props();
+  /** `answersFrom`: event time before which a tap on an answer is ignored. */
+  let { stop, answersFrom = 0 }: { stop: Stop; answersFrom?: number } = $props();
   const text = $derived(events[stop.eventId]);
   const showSavings = $derived(hasSavings(stop.vars));
   const isChapter = $derived(stop.eventId === 'capitulo');
@@ -84,7 +85,7 @@
     <div class="choices">
       {#each stop.choices as c (c.id)}
         {@const ct = text?.choices[c.id]}
-        <button onclick={() => game.choose(c.id)}>
+        <button onclick={(e) => e.timeStamp >= answersFrom && game.choose(c.id)}>
           <strong>{t(ct?.label ?? c.id, { ...stop.vars, ...(c.vars ?? {}) })}</strong>
           {#if ct?.detail}
             <span class="small muted">{t(ct.detail, { ...stop.vars, ...(c.vars ?? {}) })}</span>
