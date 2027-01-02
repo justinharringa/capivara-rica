@@ -8,7 +8,7 @@
  *
  * Ceilings known here:
  *   typescript <7  — lifted when svelte-check's peerDependencies admit TypeScript 7 and its README
- *                    no longer calls that support experimental. A reworded heading also lifts it,
+ *                    no longer has the exact heading `## TypeScript 7 (experimental)`. Any rewording fires,
  *                    so a change upstream gets a human look rather than a silent pin.
  */
 import { readFileSync } from 'node:fs';
@@ -21,7 +21,7 @@ export const admitsTs7 = (range: string): boolean =>
   range.trim() !== '' && semver.validRange(range) !== null && semver.intersects(range, '>=7.0.0-0', { includePrerelease: true });
 
 /** Does svelte-check's README still head its TypeScript 7 section as experimental? */
-export const ts7IsExperimental = (readme: string): boolean => /^#+ .*TypeScript 7.*experimental/im.test(readme);
+export const ts7IsExperimental = (readme: string): boolean => /^## TypeScript 7 \(experimental\)\s*$/m.test(readme);
 
 if (process.argv.includes('--self-test')) {
   const cases: Array<[string, boolean]> = [
@@ -47,6 +47,10 @@ if (process.argv.includes('--self-test')) {
   const readmes: Array<[string, boolean]> = [
     ['# svelte-check\n\n## TypeScript 7 (experimental)\n', true],
     ['## TypeScript 7\n\nThe experimental flag is gone.', false],
+    ['## TypeScript 7 (no longer experimental)\n', false],
+    ['## TypeScript 7 support (experimental)\n', false],
+    ['## TypeScript 7.0 legacy: --tsgo-experimental-api\n', false],
+    ['## TypeScript 7 (experimental)\r\n', true],
     ['', false],
   ];
   for (const [readme, expected] of readmes) {
