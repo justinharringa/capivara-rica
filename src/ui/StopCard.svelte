@@ -80,7 +80,7 @@
       {/if}
     {/if}
     <p class="capi-line"><span aria-hidden="true">🐾</span> {t(text?.capi ?? '', stop.vars)}</p>
-    {#if showSavings && text?.savingsNote}<p class="small muted">{t(text.savingsNote, stop.vars)}</p>{/if}
+    {#if showSavings && text?.savingsNote}<p class="small muted"><span aria-hidden="true">💰</span> {t(text.savingsNote, stop.vars)}</p>{/if}
     <div class="choices">
       {#each stop.choices as c (c.id)}
         {@const ct = text?.choices[c.id]}

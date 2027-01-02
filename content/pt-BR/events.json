@@ -29,7 +29,7 @@
     "title": "O lanche da escola",
     "body": "Sua mesada é {mesada} por mês. Comprar na cantina todo dia custa {cantina}. Levar de casa custa zero e um pouco de orgulho.",
     "capi": "A cantina não é vilã. Mas ela cobra todo dia, e todo dia é 20 vezes por mês. Eu espero a sexta, e a coxinha fica até mais gostosa.",
-    "savingsNote": "💰 Quanto você junta se guardar toda a sobra, todo mês, numa conta que rende. Na coxinha de sexta, {sextaJuros4} dos {sextaAno4} são juros. No cofrinho não tem juros.",
+    "savingsNote": "Quanto você junta se guardar toda a sobra, todo mês, numa conta que rende. Na coxinha de sexta, {sextaJuros4} dos {sextaAno4} são juros. No cofrinho não tem juros.",
     "choices": {
       "cantina": {
         "label": "Comprar na cantina",
@@ -40,13 +40,13 @@
         "label": "De casa, e coxinha na sexta",
         "detail": "{sexta} por mês, e mais bem-estar",
         "savings": "{sextaAno1} em 1 ano · {sextaAno4} em 4 anos",
-        "result": "Toda sexta tem coxinha. Custa bem menos que a cantina todo dia, e puxa seu bem-estar pra cima todo mês. O que você não guardar fica “Na conta”, sem render. Pra juntar, aumente “Guardar do que sobra” nas Ordens mensais. Quando você abrir a conta no celular, o que guardar começa a render."
+        "result": "Toda sexta tem coxinha, e ela puxa seu bem-estar pra cima. Pra juntar, aumente “Guardar do que sobra” nas Ordens mensais. Só não exagere: 80% ou mais pesa no bem-estar. Pra render, abra a conta no celular quando ela aparecer."
       },
       "casa": {
         "label": "Levar de casa",
         "detail": "Sobra a mesada inteira",
         "savings": "{casaAno1} em 1 ano · {casaAno4} em 4 anos",
-        "result": "O que você não guardar fica “Na conta”, sem render. Pra juntar, aumente “Guardar do que sobra” nas Ordens mensais. Quando você abrir a conta no celular, o que guardar começa a render."
+        "result": "Pra juntar, aumente “Guardar do que sobra” nas Ordens mensais. Só não exagere: 80% ou mais pesa no bem-estar. Pra render, abra a conta no celular quando ela aparecer."
       }
     }
   },

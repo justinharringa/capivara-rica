@@ -5,6 +5,7 @@ import { eatCoxinha, newGame, stepMonth, choose, setStanding, setCardPolicy, run
 import { savedTotal } from '$engine/investments';
 import { capivaraPolicy } from '$engine/policies';
 import { costliestDecisions, type DecisionCost } from '$engine/review';
+import { events } from './content';
 import { loadSave, loadGhostFork, writeSave, clearSave } from './save';
 
 export const params = loadParams(brJson as ParamFile);
@@ -177,6 +178,16 @@ export class Game {
     };
     this.touch(s);
     await this.afterChange();
+  }
+
+  /** The lunch result says how to save. At 14 a job offer opens in the same month, so that question waits behind this. */
+  get outcomeFirst(): boolean {
+    const o = this.lastOutcome;
+    return !!this.state?.pending && o?.eventId === 'lanche' && !!events.lanche?.choices[o.choiceId]?.result;
+  }
+
+  dismissOutcome(): void {
+    this.lastOutcome = null;
   }
 
   updateStanding(patch: Partial<Standing>): void {

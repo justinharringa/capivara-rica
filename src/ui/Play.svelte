@@ -214,7 +214,12 @@
     </p>
   {/if}
 
-  {#if s.pending}
+  {#if game.outcomeFirst && game.lastOutcome}
+    <Outcome outcome={game.lastOutcome} />
+    <div class="card row controls">
+      <button class="primary" onclick={() => game.dismissOutcome()}>{ui('outContinue')}</button>
+    </div>
+  {:else if s.pending}
     <StopCard stop={s.pending} />
     {@render wellbeingLine()}
   {:else}
